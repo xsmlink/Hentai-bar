@@ -280,6 +280,88 @@ function loadPlugin(dir) {
 }
 
 // ---------------------------------------------------------------------------
+// Venera 源装载：adapter → source → register
+// ---------------------------------------------------------------------------
+
+const VENERA_ADAPTER = path.join(__dirname, 'venera_adapter.js');
+
+/**
+ * 载入一个 Venera ComicSource。
+ * @param {string} sourcePath 源 .js 绝对路径（用户从 index.json 安装）
+ * @param {Object<string,*>} store 预取的该源 store（Venera 源同步读 loadData，所以先灌进内存）
+ */
+async function loadVeneraSource(sourcePath, store) {
+  handler = null;
+  const absAdapter = path.resolve(VENERA_ADAPTER);
+  const absSource = path.resolve(String(sourcePath || ''));
+  if (!fs.existsSync(absAdapter)) {
+    return { ok: false, error: { code: 'E_INTERNAL', message: 'venera_adapter.js missing' } };
+  }
+  if (!fs.existsSync(absSource)) {
+    return { ok: false, error: { code: 'E_NOTFOUND', message: 'source file not found: ' + absSource } };
+  }
+
+  const sandbox = createSandbox();
+  sandbox.__parkStore = makeSyncStore(store || {});
+  const context = vm.createContext(sandbox, {
+    name: 'park-venera-source',
+    codeGeneration: { strings: false, wasm: false },
+  });
+  try {
+    vm.runInContext(HARDEN_SCRIPT, context, { filename: 'engine-harden.js' });
+    vm.runInContext(fs.readFileSync(absAdapter, 'utf8'), context, { filename: 'venera_adapter.js' });
+    const code = fs.readFileSync(absSource, 'utf8');
+    vm.runInContext(code, context, { filename: absSource, displayErrors: true });
+    // 找源类名：`class X extends ComicSource`
+    const m = /class\s+([A-Za-z_$][\w$]*)\s+extends\s+ComicSource\b/.exec(code);
+    if (!m) throw makeError('E_PARSE', 'source file has no "class X extends ComicSource"');
+    // 顶层 class 在 vm 脚本里不是 globalThis 的属性，所以按**名字**在同一上下文求值，
+    // 再把类本身传给注册器（不在适配器里查 globalThis）。
+    vm.runInContext(
+      'globalThis.__venera.registerVeneraSource(typeof ' + m[1] + ' !== "undefined" ? ' + m[1] + ' : null)',
+      context,
+      { filename: 'venera-register.js' }
+    );
+  } catch (err) {
+    handler = null;
+    const code = err && err.code && FROZEN_CODES.has(err.code) ? err.code : 'E_PARSE';
+    return { ok: false, error: { code: code, message: shortText(String(err && err.message ? err.message : err), 500) } };
+  }
+  if (!handler) {
+    return { ok: false, error: { code: 'E_PARSE', message: 'venera source did not register' } };
+  }
+  return { ok: true };
+}
+
+/**
+ * Venera 源把 loadData 当同步用；Park 的 store 是异步桥。做法：宿主预取整份 store
+ * 灌进内存，读同步返回；写改内存并异步落盘（fire-and-forget，失败只记日志）。
+ */
+function makeSyncStore(initial) {
+  const mem = Object.assign(Object.create(null), initial || {});
+  const pendingWrites = [];
+  return {
+    load: function (key) {
+      const v = mem[key];
+      return v === undefined ? null : v;
+    },
+    save: function (key, value) {
+      mem[key] = value;
+      pendingWrites.push(bridgeCall('store.set', { key: String(key), value: value === undefined ? null : value }).catch(function () {}));
+      return value;
+    },
+    remove: function (key) {
+      delete mem[key];
+      pendingWrites.push(bridgeCall('store.remove', { key: String(key) }).catch(function () {}));
+      return true;
+    },
+    flush: function () {
+      return Promise.all(pendingWrites.splice(0)).then(function () {});
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // invoke
 // ---------------------------------------------------------------------------
 
@@ -386,6 +468,13 @@ function dispatch(line) {
     case 'load':
       enqueue(function () {
         const result = loadPlugin(message.dir);
+        send({ t: 'loaded', ok: result.ok, error: result.error });
+      });
+      return;
+    // Venera 源（index.json 里的 .js）：源文件是数据，适配器先入沙箱，再载入源，再注册。
+    case 'loadVenera':
+      enqueue(async function () {
+        const result = await loadVeneraSource(message.sourcePath, message.store);
         send({ t: 'loaded', ok: result.ok, error: result.error });
       });
       return;
