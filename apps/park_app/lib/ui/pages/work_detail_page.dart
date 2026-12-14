@@ -19,6 +19,7 @@ class WorkDetailPage extends StatefulWidget {
     required this.onOpenReader,
     this.favorite = false,
     this.onToggleFavorite,
+    this.onOpenGallery,
     this.lastChapterId,
   });
 
@@ -32,6 +33,9 @@ class WorkDetailPage extends StatefulWidget {
 
   final bool favorite;
   final ValueChanged<bool>? onToggleFavorite;
+
+  /// 漫画类作品额外给一个「看图模式」入口（横向逐张）；由外部决定怎么打开。
+  final ValueChanged<Chapter>? onOpenGallery;
 
   /// 上次读到的章节 id（续读入口）。
   final String? lastChapterId;
@@ -72,6 +76,13 @@ class _WorkDetailPageState extends State<WorkDetailPage> {
         _failed = true;
       });
     }
+  }
+
+  void _openGallery() {
+    final WorkDetail? detail = _detail;
+    if (detail == null || detail.chapters.isEmpty) return;
+    final int index = detail.chapterIndexFor(widget.lastChapterId);
+    widget.onOpenGallery?.call(detail.chapters[index]);
   }
 
   void _openFirst() {
@@ -116,6 +127,16 @@ class _WorkDetailPageState extends State<WorkDetailPage> {
               padding: EdgeInsets.symmetric(horizontal: ParkSpacing.lg),
               child: Row(
                 children: <Widget>[
+                  if (_detail != null && _detail!.work.mediaKind == MediaKind.comic)
+                    Padding(
+                      padding: EdgeInsets.only(right: ParkSpacing.sm),
+                      child: OutlinedButton.icon(
+                        key: const ValueKey<String>('detail-gallery'),
+                        onPressed: _openGallery,
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: const Text('看图'),
+                      ),
+                    ),
                   Expanded(
                     child: FilledButton.icon(
                       key: const ValueKey<String>('detail-continue'),

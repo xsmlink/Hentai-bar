@@ -8,6 +8,7 @@ import '../domain/repositories/watch_list_repository.dart';
 import '../ui/pages/reader_router.dart';
 import 'providers.dart';
 import '../ui/pages/settings_page.dart';
+import '../ui/pages/image_gallery_page.dart';
 import '../ui/pages/sources_page.dart';
 import '../ui/pages/video_detail_page.dart';
 import '../ui/pages/work_detail_page.dart';
@@ -23,6 +24,16 @@ abstract final class ParkRoutes {
   static const String discovery = '/discovery';
   static const String search = '/search';
   static const String sources = '/sources';
+
+  /// `/gallery/<src>/<work>/<chapter>`：看图模式（横向逐张）。
+  static String gallery(String sourceId, String workId, String chapterId) =>
+      '/gallery/${Uri.encodeComponent(sourceId)}/${Uri.encodeComponent(workId)}/${Uri.encodeComponent(chapterId)}';
+
+  static ({String sourceId, String workId, String chapterId})? parseGallery(String path) {
+    final List<String> parts = Uri.parse(path).pathSegments;
+    if (parts.length != 4 || parts[0] != 'gallery') return null;
+    return (sourceId: parts[1], workId: parts[2], chapterId: parts[3]);
+  }
 
   /// `/work/<sourceId>/<workId>`：详情页（sourceId 与 workId 都是 [Uri.encodeComponent] 过的）。
   static String work(String sourceId, String workId) =>
@@ -69,6 +80,31 @@ abstract final class ParkRouter {
       );
     }
 
+    final ({String sourceId, String workId, String chapterId})? gallery = ParkRoutes.parseGallery(path);
+    if (gallery != null) {
+      return _parkPage(
+        Consumer(builder: (BuildContext context, WidgetRef ref, Widget? _) {
+          final ContentSession session = ref.watch(contentSessionProvider);
+          return FutureBuilder<ChapterContent>(
+            future: session.loadChapter(gallery.sourceId, gallery.chapterId),
+            builder: (BuildContext context, AsyncSnapshot<ChapterContent> snapshot) {
+              if (!snapshot.hasData) {
+                return const Scaffold(body: Center(child: CircularProgressIndicator()));
+              }
+              final ChapterPayload payload = snapshot.data!.payload;
+              final List<ComicPage> pages = payload is ComicPayload ? payload.pages : const <ComicPage>[];
+              return ImageGalleryPage(
+                title: snapshot.data!.chapter.title,
+                pages: pages,
+                onBack: () => Navigator.of(context).pop(),
+              );
+            },
+          );
+        }),
+        routeSettings,
+      );
+    }
+
     // 内容栈：详情 / 阅读器是全屏页，不在底部导航内。
     final ({String sourceId, String workId})? work = ParkRoutes.parseWork(path);
     if (work != null) {
@@ -97,6 +133,11 @@ abstract final class ParkRouter {
                 onOpenReader: (WorkDetail detail, Chapter chapter) {
                   Navigator.of(context).pushNamed(
                     ParkRoutes.read(detail.sourceId, detail.work.id, chapter.id),
+                  );
+                },
+                onOpenGallery: (Chapter chapter) {
+                  Navigator.of(context).pushNamed(
+                    ParkRoutes.gallery(work.sourceId, work.workId, chapter.id),
                   );
                 },
               );

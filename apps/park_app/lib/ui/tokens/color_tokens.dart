@@ -27,6 +27,10 @@ abstract final class ParkColors {
   // ---- 浮层阴影（卡片不用阴影，用描边）----
   static const Color overlayShadow = Color(0x66000000);
 
+  /// 阅读器/看图模式的全屏底色与控件蒙层（刻意纯黑，避免图片周围泛灰）。
+  static const Color readerBackdrop = Color(0xFF000000);
+  static const Color readerChrome = Color(0x73000000);
+
   static Color skeletonBase(Brightness brightness) =>
       brightness == Brightness.dark ? skeletonBaseDark : skeletonBaseLight;
 
