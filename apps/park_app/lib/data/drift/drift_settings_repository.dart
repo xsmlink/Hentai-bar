@@ -87,6 +87,13 @@ class DriftSettingsRepository implements SettingsRepository {
   }
 
   @override
+  String? get backupPath {
+    final Directory? dir = _backupDir;
+    if (dir == null) return null;
+    return '${dir.path}/$backupFileName';
+  }
+
+  @override
   Future<DateTime?> lastBackupAt() async {
     final String? raw = await _dao.getKv(kSettingsNamespace, kLastBackupKey);
     // 存 UTC，读回本地时间（UI 直接显示）。

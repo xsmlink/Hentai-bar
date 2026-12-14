@@ -6,6 +6,9 @@ abstract interface class SettingsRepository {
   Future<AppSettings> load();
   Future<void> save(AppSettings settings);
 
+  /// 备份文件所在位置（可读给人看的路径）；没有文件（内存实现）时为 null。
+  String? get backupPath;
+
   /// 上次备份时间，从未备份返回 null。
   Future<DateTime?> lastBackupAt();
 

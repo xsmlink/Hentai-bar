@@ -290,6 +290,9 @@ class FakeSettingsRepository implements SettingsRepository {
   }
 
   @override
+  String? get backupPath => null;
+
+  @override
   Future<DateTime?> lastBackupAt() async {
     await _wait(latency);
     return _lastBackupAt;

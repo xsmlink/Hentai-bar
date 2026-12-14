@@ -338,7 +338,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       data: (DateTime? at) => at == null ? '还没有备份' : '上次备份 ${formatRelativeTime(at)}',
       orElse: () => '正在读取备份记录…',
     );
+    final String? path = ref.read(settingsRepositoryProvider).backupPath;
     return <Widget>[
+      SettingRow(
+        label: '备份位置',
+        description: path ?? '内存模式（重装前请先导出到文件）',
+      ),
       SettingRow(
         label: '导出备份',
         description: lastText,
@@ -415,6 +420,19 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 
   Future<void> _restoreBackup(BuildContext context, WidgetRef ref) async {
+    final bool ok = await showDialog<bool>(
+          context: context,
+          builder: (BuildContext context) => AlertDialog(
+            title: const Text('从备份恢复？'),
+            content: const Text('会用最近一次备份覆盖当前设置。收藏、进度等数据按备份内容合并，不会删掉备份里没有的条目。'),
+            actions: <Widget>[
+              TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('取消')),
+              FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('恢复')),
+            ],
+          ),
+        ) ??
+        false;
+    if (!ok || !context.mounted) return;
     try {
       await ref.read(settingsProvider.notifier).restoreBackup();
       ref.invalidate(lastBackupAtProvider);
