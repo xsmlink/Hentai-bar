@@ -27,11 +27,16 @@ Future<void> main() async {
           sourcesRepositoryProvider.overrideWithValue(data.sources),
           persistentStorageProvider.overrideWithValue(true),
         ],
+        // 源脚本目录即使回退内存库也要有（否则装源写到临时目录，重启即丢）
+        if (_scriptsDir != null) scriptsDirProvider.overrideWithValue(_scriptsDir!),
       ],
       child: const ParkApp(),
     ),
   );
 }
+
+/// 源脚本落盘目录（Venera 源安装到这里）；在打开真库时确定。
+String? _scriptsDir;
 
 Future<ParkDataRepositories?> _openRepositories() async {
   try {
@@ -39,9 +44,11 @@ Future<ParkDataRepositories?> _openRepositories() async {
     final Directory downloads = Directory('${support.path}/downloads');
     final Directory backups = Directory('${support.path}/backups');
     final Directory cache = Directory('${support.path}/cache');
-    for (final Directory d in <Directory>[downloads, backups, cache]) {
+    final Directory sources = Directory('${support.path}/sources');
+    for (final Directory d in <Directory>[downloads, backups, cache, sources]) {
       if (!d.existsSync()) d.createSync(recursive: true);
     }
+    _scriptsDir = sources.path;
     return await ParkDataRepositories.openWithFile(
       dbPath: '${support.path}/park.db',
       downloadDir: downloads,

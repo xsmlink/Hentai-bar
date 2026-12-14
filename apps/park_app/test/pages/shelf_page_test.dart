@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:park_app/data/fake/fake_repositories.dart';
 import 'package:park_app/domain/models/failure_copy.dart';
+import 'package:park_app/app/routes.dart';
 import 'package:park_app/ui/pages/shelf_page.dart';
+import 'package:park_app/ui/pages/sources_page.dart';
 import 'package:park_app/ui/widgets/skeleton.dart';
 import 'package:park_app/ui/widgets/work_tiles.dart';
 
@@ -34,6 +35,7 @@ void main() {
           latency: Duration.zero,
         ),
       ),
+      onGenerateRoute: ParkRouter.onGenerateRoute,
     );
     await tester.pumpAndSettle();
 
@@ -41,8 +43,9 @@ void main() {
     expect(find.text('去装源'), findsOneWidget);
 
     await tester.tap(find.text('去装源'));
-    await tester.pump();
-    expect(find.byType(SnackBar), findsOneWidget);
+    await tester.pumpAndSettle();
+    // 「去装源」现在真的导航到源与插件页（不再是占位提示）
+    expect(find.byType(SourcesPage), findsOneWidget);
   });
 
   testWidgets('书架：取消收藏后该作品从收藏 Tab 消失', (WidgetTester tester) async {

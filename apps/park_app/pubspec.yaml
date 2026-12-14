@@ -37,3 +37,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # 用户源索引的离线快照（网络不可达时发现页仍有源可装）
+    - assets/venera_index.json

@@ -46,6 +46,7 @@ Future<void> pumpParkPage(
   WidgetTester tester,
   Widget page, {
   List<Override>? overrides,
+  RouteFactory? onGenerateRoute,
 }) async {
   useTallSurface(tester);
   await tester.pumpWidget(
@@ -58,6 +59,7 @@ Future<void> pumpParkPage(
           brightness: Brightness.dark,
         ),
         home: page,
+        onGenerateRoute: onGenerateRoute,
       ),
     ),
   );

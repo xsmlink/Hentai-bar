@@ -11,7 +11,6 @@ import 'package:park_app/ui/widgets/discover_continue_row.dart';
 import 'package:park_app/ui/widgets/discover_ranking_list.dart';
 import 'package:park_app/ui/widgets/discover_search_bar.dart';
 import 'package:park_app/ui/widgets/discover_skeleton.dart';
-import 'package:park_app/ui/widgets/discover_update_grid.dart';
 
 /// 首次调用失败、之后成功的仓库（重试用）。
 class _FlakyDiscoveryRepository implements DiscoveryRepository {
@@ -48,7 +47,7 @@ Future<void> pumpDiscoveryPage(
 }
 
 void main() {
-  testWidgets('发现页：首屏渲染继续看 / 最新更新 / 榜单', (WidgetTester tester) async {
+  testWidgets('发现页：继续看 + 按源分组的站点货架 + 榜单', (WidgetTester tester) async {
     final FakeDiscoveryRepository repo = FakeDiscoveryRepository();
 
     await pumpDiscoveryPage(
@@ -59,7 +58,10 @@ void main() {
 
     expect(find.byType(DiscoverSearchBar), findsOneWidget);
     expect(find.text(DiscoveryCopy.continueSection), findsOneWidget);
-    expect(find.text(DiscoveryCopy.latestSection), findsWidgets);
+    // Hentai-Park 式结构：每个源一行货架（源名 + 进入），而不是一个扁平「最新更新」网格。
+    // 每个源一行货架，用行头的「进入」键定位（源名在继续看/榜单卡片上也会出现，不能数它）
+    expect(find.byKey(const ValueKey<String>('shelf-enter-src-demo-comic')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('shelf-enter-src-demo-novel')), findsOneWidget);
 
     final DiscoverContinueRow row =
         tester.widget<DiscoverContinueRow>(find.byType(DiscoverContinueRow));
@@ -67,9 +69,13 @@ void main() {
     expect(row.items.where((DiscoveryItem i) => i.progress > 0).length,
         greaterThanOrEqualTo(3));
 
-    final DiscoverUpdateGrid grid =
-        tester.widget<DiscoverUpdateGrid>(find.byType(DiscoverUpdateGrid));
-    expect(grid.items.length, greaterThanOrEqualTo(18));
+    // 三个源各一行货架
+    expect(
+      find.byWidgetPredicate((Widget w) =>
+          w.key is ValueKey<String> &&
+          (w.key as ValueKey<String>).value.toString().startsWith('shelf-enter-')),
+      findsNWidgets(3),
+    );
     expect(repo.loadCount, 1);
 
     // 榜单在网格下面，滚到底再断言。
@@ -91,13 +97,11 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, DiscoveryCategory.comic.label));
     await tester.pumpAndSettle();
 
-    final DiscoverUpdateGrid grid =
-        tester.widget<DiscoverUpdateGrid>(find.byType(DiscoverUpdateGrid));
-    expect(grid.items.length, greaterThanOrEqualTo(6));
-    expect(
-      grid.items.every((DiscoveryItem item) => item.mediaKind.wire == 'comic'),
-      isTrue,
-    );
+    // 切到漫画：只剩漫画源那一行货架
+    expect(find.byKey(const ValueKey<String>('shelf-enter-src-demo-comic')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('shelf-enter-src-demo-novel')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('shelf-enter-src-demo-video')), findsNothing);
+    expect(repo.loadCount, 1, reason: '分类切换只过滤内容区，不重新请求');
     // 分类切换不触发仓库调用（内容区只做内存过滤）。
     expect(repo.loadCount, 1);
     // 继续看仍在（只换内容区）。
@@ -139,7 +143,7 @@ void main() {
 
     expect(repo.calls, 2);
     expect(find.text(DiscoveryCopy.failure), findsNothing);
-    expect(find.byType(DiscoverUpdateGrid), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('shelf-enter-src-demo-comic')), findsOneWidget);
   });
 
   testWidgets('发现页：空态一句话 + 动作', (WidgetTester tester) async {

@@ -57,6 +57,20 @@ for pkg in $PACKAGES; do
   fi
 done
 
+# Venera 源适配：真实源脚本（fixtures/venera/lanraragi.js）不改一字经适配器跑通四方法。
+# 自带 mock，不连真实站点；需要 node（CI runner 自带）。
+if command -v node >/dev/null 2>&1; then
+  echo "==> harness · Venera 真实源探针"
+  if (cd "$ROOT" && node harness/probe_venera.mjs); then
+    echo "✓ Venera 探针通过"
+  else
+    echo "✗ Venera 探针失败"
+    fail=1
+  fi
+else
+  echo "-- 没有 node，跳过 Venera 探针"
+fi
+
 elapsed=$(( $(date +%s) - start_ts ))
 if [ "$fail" -ne 0 ]; then
   echo "✗ 全量测试失败（${elapsed}s）"

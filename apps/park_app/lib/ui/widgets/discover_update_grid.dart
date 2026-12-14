@@ -25,12 +25,20 @@ class DiscoverUpdateGrid extends StatelessWidget {
         childAspectRatio: ParkGrid.shelfAspectRatio,
       ),
       itemCount: items.length,
-      itemBuilder: (BuildContext context, int index) {
-        final DiscoveryItem item = items[index];
+      itemBuilder: (BuildContext context, int index) =>
+          cardFor(context, items[index], () => onTap?.call(items[index])),
+    );
+  }
+
+  /// 单张「最新更新」卡；发现页的站点货架行（横滑）也用它，保证卡片样式只有一份。
+  ///
+  /// [showSource] 为 false 时不显示源名——货架行头已经写明是哪个源，卡片上再写一遍是噪音。
+  static Widget cardFor(BuildContext context, DiscoveryItem item, VoidCallback? onTap, {bool showSource = true}) {
+    {
         return Card(
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: onTap == null ? null : () => onTap!(item),
+            onTap: onTap,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -63,7 +71,7 @@ class DiscoverUpdateGrid extends StatelessWidget {
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                         const Spacer(),
-                        Text(
+                        if (showSource) Text(
                           item.sourceName,
                           maxLines: ParkTextLines.single,
                           overflow: TextOverflow.ellipsis,
@@ -77,7 +85,6 @@ class DiscoverUpdateGrid extends StatelessWidget {
             ),
           ),
         );
-      },
-    );
+    }
   }
 }

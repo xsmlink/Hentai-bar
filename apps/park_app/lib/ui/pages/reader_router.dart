@@ -164,8 +164,10 @@ class _ReaderRouterState extends State<ReaderRouter> {
           ),
         ),
           },
-          // 阅读器统一的可见返回入口（漫画阅读器没有 AppBar，必须自己给）。
-          Positioned(
+          // 只有漫画阅读器没有自己的返回入口（播放器/小说页各自有），
+          // 所以这层悬浮返回键**只在漫画时显示**，避免出现两个「返回」。
+          if (payload is ComicPayload)
+            Positioned(
             top: ParkSpacing.sm,
             left: ParkSpacing.sm,
             child: SafeArea(

@@ -1,0 +1,296 @@
+[
+  {
+    "name": "Komiic",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/komiic_dual.js",
+    "key": "Komiic",
+    "version": "1.0.8"
+  },
+  {
+    "name": "包子漫画",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/baozi.js",
+    "key": "baozi",
+    "version": "1.2.2"
+  },
+  {
+    "name": "nhentai",
+    "url": "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/nhentai.js",
+    "key": "nhentai",
+    "version": "1.1.0"
+  },
+  {
+    "name": "紳士漫畫",
+    "url": "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/wnacg.js",
+    "key": "wnacg",
+    "version": "1.0.6"
+  },
+  {
+    "name": "禁漫天堂",
+    "url": "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/jm.js",
+    "key": "jm",
+    "version": "1.4.0"
+  },
+  {
+    "name": "少年ジャンプ＋",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/shonen_jump_plus.js",
+    "key": "shonen_jump_plus",
+    "version": "1.2.0"
+  },
+  {
+    "name": "comick",
+    "url": "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/comick.js",
+    "key": "comick",
+    "version": "1.2.0"
+  },
+  {
+    "name": "优酷漫画 (修复版)",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/youku.js",
+    "key": "ykmh",
+    "version": "1.0.7"
+  },
+  {
+    "name": "再漫画",
+    "url": "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/zaimanhua.js",
+    "key": "zaimanhua",
+    "version": "1.0.2"
+  },
+  {
+    "name": "Lanraragi",
+    "url": "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/lanraragi.js",
+    "key": "lanraragi",
+    "version": "1.2.0"
+  },
+  {
+    "name": "Komga",
+    "url": "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/komga.js",
+    "key": "komga",
+    "version": "1.0.0"
+  },
+  {
+    "name": "18漫画",
+    "url": "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/mh18.js",
+    "key": "mh18",
+    "version": "1.0.0"
+  },
+  {
+    "name": "漫小肆",
+    "url": "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/mxs.js",
+    "key": "mxs",
+    "version": "1.0.0"
+  },
+  {
+    "name": "漫画人",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/manhuaren.js",
+    "key": "manhuaren",
+    "version": "1.0.1"
+  },
+  {
+    "name": "H-Comic",
+    "url": "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/hcomic.js",
+    "key": "hcomic",
+    "version": "1.0.0"
+  },
+  {
+    "name": "jcomic.net",
+    "url": "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/jcomic.js",
+    "key": "jcomic",
+    "version": "1.0.0"
+  },
+  {
+    "name": "热辣漫画",
+    "url": "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/hot_manga.js",
+    "key": "hot_manga",
+    "version": "1.0.0"
+  },
+  {
+    "name": "Kavita",
+    "url": "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/kavita.js",
+    "key": "kavita",
+    "version": "1.0.0"
+  },
+  {
+    "name": "MYCOMIC",
+    "url": "https://cdn.jsdelivr.net/gh/venera-app/venera-configs@main/mycomic.js",
+    "key": "mycomic",
+    "version": "1.1.0"
+  },
+  {
+    "name": "动漫屋",
+    "url": "https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/dm5.js",
+    "key": "dm5",
+    "version": "7.0.4"
+  },
+  {
+    "name": "咚漫",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/dongmanmanhua.js",
+    "key": "dongmanmanhua",
+    "version": "1.0.6"
+  },
+  {
+    "name": "动漫啦",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/dongman_la_fixed_v101.js",
+    "key": "dongman_la",
+    "version": "1.0.5"
+  },
+  {
+    "name": "瓜子漫画",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/guazi_manhua_v1.1.0.js",
+    "key": "guazimanhua",
+    "version": "1.0.4"
+  },
+  {
+    "name": "爱看漫",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/ikmmh_v2.js",
+    "key": "ikmmh_v2",
+    "version": "3.0.1"
+  },
+  {
+    "name": "来漫画（分流）",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/laimanhua_split_hosts_v1.2.1_configurable.js",
+    "key": "laimanhua_split",
+    "version": "1.2.1"
+  },
+  {
+    "name": "香蕉漫画",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/manhuauo_fixed_v2.js",
+    "key": "manhuauo_banana_v2",
+    "version": "1.0.3"
+  },
+  {
+    "name": "漫网",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/manwang_fixed_v120.js",
+    "key": "manwang",
+    "version": "1.2.0"
+  },
+  {
+    "name": "4399漫画网",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/mh4399.js",
+    "key": "mh4399",
+    "version": "1.0.3"
+  },
+  {
+    "name": "SF漫画",
+    "url": "https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/sfacg_manhua.js",
+    "key": "sfacg_manhua",
+    "version": "1.0.2"
+  },
+  {
+    "name": "图库漫画",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/tuku_cc.js",
+    "key": "tuku_cc",
+    "version": "1.0.1"
+  },
+  {
+    "name": "W漫画",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/wmanhua.js",
+    "key": "wmanhua",
+    "version": "1.0.3"
+  },
+  {
+    "name": "LINE WEBTOON",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/webtoons_zh_hant.js",
+    "key": "webtoons_zh_hant",
+    "version": "1.0.0"
+  },
+  {
+    "name": "zero搬运网",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/zerobyw33.js",
+    "key": "zerobyw33",
+    "version": "1.2.0"
+  },
+  {
+    "name": "サンデーうぇぶり",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/sunday_webry.js",
+    "key": "sunday_webry",
+    "version": "1.0.0"
+  },
+  {
+    "name": "知音漫客",
+    "url": "https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/zymk.js",
+    "key": "zymk",
+    "version": "1.0.1"
+  },
+  {
+    "name": "酸奶漫画",
+    "url": "https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/suan_nai.js",
+    "key": "suan_nai",
+    "version": "1.0.1"
+  },
+  {
+    "name": "学外漫画",
+    "url": "https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/xuewai.js",
+    "key": "xuewai",
+    "version": "1.0.1"
+  },
+  {
+    "name": "奈奈",
+    "url": "https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/nainai.js",
+    "key": "nainai",
+    "version": "1.0.1"
+  },
+  {
+    "name": "看漫画",
+    "url": "https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/kanman.js",
+    "key": "kanman",
+    "version": "1.0.1"
+  },
+  {
+    "name": "名著阅读",
+    "url": "https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/mingzhu.js",
+    "key": "mingzhu",
+    "version": "1.0.1"
+  },
+  {
+    "name": "全免漫画",
+    "url": "https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/kaimanhua.js",
+    "key": "kaimanhua",
+    "version": "1.0.1"
+  },
+  {
+    "name": "G站漫画",
+    "url": "https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/gmanhua.js",
+    "key": "gmanhua",
+    "version": "1.0.1"
+  },
+  {
+    "name": "漫客栈",
+    "url": "https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/mkzhan.js",
+    "key": "mkzhan",
+    "version": "1.0.1"
+  },
+  {
+    "name": "xmanhua",
+    "url": "https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/xmanhua.js",
+    "key": "xmanhua",
+    "version": "1.0.1"
+  },
+  {
+    "name": "漫蛙",
+    "url": "https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/manwa.js",
+    "key": "manwa",
+    "version": "1.0.1"
+  },
+  {
+    "name": "鸟鸟韩漫",
+    "url": "https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/niaoniao.js",
+    "key": "niaoniao",
+    "version": "1.0.1"
+  },
+  {
+    "name": "MANHUA18",
+    "url": "https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/manhua18.js",
+    "key": "manhua18",
+    "version": "1.0.1"
+  },
+  {
+    "name": "无遮韩漫",
+    "url": "https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/wuzhe.js",
+    "key": "wuzhe",
+    "version": "1.0.2"
+  },
+  {
+    "name": "快看漫画",
+    "url": "https://cdn.jsdelivr.net/gh/handahao666-boop/venera_comic_source@main/kuaikanmanhua.js",
+    "key": "kuaikanmanhua",
+    "version": "1.0.0"
+  }
+]

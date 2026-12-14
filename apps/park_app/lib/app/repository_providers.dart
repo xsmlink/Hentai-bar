@@ -7,12 +7,18 @@
 /// 依赖方向：UI → (本文件) → Domain → 实现（`lib/data/**`）。
 library;
 
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/catalog/http_catalog_repository.dart';
 import '../data/fake/fake_discovery_repository.dart';
+import '../data/fake/fake_watch_list_repository.dart';
 import '../data/fake/fake_repositories.dart';
 import '../data/fake/fake_search_repository.dart';
+import '../domain/repositories/catalog_repository.dart';
 import '../domain/repositories/discovery_repository.dart';
+import '../domain/repositories/watch_list_repository.dart';
 import '../domain/repositories/search_repository.dart';
 import '../domain/repositories/downloads_repository.dart';
 import '../domain/repositories/library_repository.dart';
@@ -55,3 +61,21 @@ final Provider<DiscoveryRepository> discoveryRepositoryProvider =
 
 final Provider<SearchRepository> searchRepositoryProvider =
     Provider<SearchRepository>((Ref ref) => FakeSearchRepository());
+
+/// 观看列表（视频一等媒体：稍后观看 / 历史 / 续播）。
+final Provider<WatchListRepository> watchListRepositoryProvider =
+    Provider<WatchListRepository>((Ref ref) => FakeWatchListRepository());
+
+/// 源目录：用户的 Venera 索引（49 个漫画源）；网络不可达时用打包快照。
+/// 脚本目录在应用私有目录下（main.dart 已创建 support 目录）。
+final Provider<CatalogRepository> catalogRepositoryProvider =
+    Provider<CatalogRepository>((Ref ref) {
+  final String? scriptsDir = ref.watch(scriptsDirProvider);
+  return HttpCatalogRepository(
+    indexUrl: 'https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/index.json',
+    scriptsDir: Directory(scriptsDir ?? '${Directory.systemTemp.path}/park-sources'),
+  );
+});
+
+/// 源脚本落盘目录；由 main.dart 用 path_provider 覆盖。
+final Provider<String?> scriptsDirProvider = Provider<String?>((Ref ref) => null);

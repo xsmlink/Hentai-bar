@@ -116,6 +116,24 @@ class DiscoveryFeed {
   final List<DiscoveryItem> ranking;
   final DateTime? updatedAt;
 
+  /// 把最新更新按**源**分组，形成 Hentai-Park 式的「站点货架」（分类 → 站点行 → 作品横滑）。
+  ///
+  /// 同一源的作品保持它们在 [latest] 里的相对顺序；源的出现顺序按首次出现排。
+  /// 「全部」分类下每个源一行；指定分类时只留该媒体的源。
+  List<SourceShelf> shelves(DiscoveryCategory category) {
+    final Map<String, List<DiscoveryItem>> bySource = <String, List<DiscoveryItem>>{};
+    final Map<String, String> names = <String, String>{};
+    for (final DiscoveryItem item in latest) {
+      if (!item.matches(category)) continue;
+      bySource.putIfAbsent(item.sourceId, () => <DiscoveryItem>[]).add(item);
+      names.putIfAbsent(item.sourceId, () => item.sourceName);
+    }
+    return <SourceShelf>[
+      for (final MapEntry<String, List<DiscoveryItem>> e in bySource.entries)
+        SourceShelf(sourceId: e.key, sourceName: names[e.key] ?? e.key, items: e.value),
+    ];
+  }
+
   /// 某个分类下的最新更新。
   List<DiscoveryItem> latestOf(DiscoveryCategory category) {
     if (category == DiscoveryCategory.all) return latest;
@@ -158,4 +176,57 @@ String formatHeat(int heat) {
   if (heat < 10000) return '$heat';
   final double wan = heat / 10000;
   return '${wan.toStringAsFixed(wan >= 10 ? 0 : 1)} 万';
+}
+
+/// 发现页的一个「站点货架」：一个源在当前分类下的一行作品（横滑）。
+///
+/// 结构照 Hentai-Park：分类 → 站点行 → 作品横滑。站点行头有图标、名称、
+/// 启停开关与「进入」；一行只放一个源，所以用户一眼看出「这个源有什么」。
+class SourceShelf {
+  const SourceShelf({
+    required this.sourceId,
+    required this.sourceName,
+    required this.items,
+    this.enabled = true,
+    this.notice,
+  });
+
+  final String sourceId;
+  final String sourceName;
+
+  /// 该源在当前分类下的作品（按源自己的排序，壳不重排）。
+  final List<DiscoveryItem> items;
+
+  /// 源是否启用（停用后整行折叠成提示，不请求）。
+  final bool enabled;
+
+  /// 源级提示（「该源需要登录」「网络需要代理」），有则显示在行头下方。
+  final String? notice;
+
+  SourceShelf copyWith({
+    List<DiscoveryItem>? items,
+    bool? enabled,
+    String? notice,
+  }) =>
+      SourceShelf(
+        sourceId: sourceId,
+        sourceName: sourceName,
+        items: items ?? this.items,
+        enabled: enabled ?? this.enabled,
+        notice: notice ?? this.notice,
+      );
+}
+
+/// 一个内容分类（吃瓜 / 漫画 / 小说 / 视频…）下的全部站点货架。
+class ShelfSection {
+  const ShelfSection({
+    required this.category,
+    required this.shelves,
+  });
+
+  final DiscoveryCategory category;
+  final List<SourceShelf> shelves;
+
+  /// 只看启用的源（停用的源不占位）。
+  List<SourceShelf> get visible => shelves.where((SourceShelf s) => s.enabled).toList();
 }

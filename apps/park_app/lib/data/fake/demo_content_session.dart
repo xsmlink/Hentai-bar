@@ -113,7 +113,12 @@ class DemoContentSession implements ContentSession {
             id: '${work.id}-c$i',
             title: '${work.mediaKind == MediaKind.novel ? '第 $i 章' : work.mediaKind == MediaKind.video ? '第 $i 集' : '第 $i 话'} · ${_subtitle(i)}',
             index: i,
-            count: work.mediaKind == MediaKind.comic ? 6 : null,
+            // 漫画：页数；视频：时长（秒）；小说：无
+            count: switch (work.mediaKind) {
+              MediaKind.comic => 6,
+              MediaKind.video => 1440,
+              MediaKind.novel => null,
+            },
           ),
       ];
 

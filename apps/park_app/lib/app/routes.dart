@@ -4,9 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:park_protocol/park_protocol.dart';
 
 import '../domain/models/content_session.dart';
+import '../domain/repositories/watch_list_repository.dart';
 import '../ui/pages/reader_router.dart';
 import 'providers.dart';
 import '../ui/pages/settings_page.dart';
+import '../ui/pages/sources_page.dart';
+import '../ui/pages/video_detail_page.dart';
 import '../ui/pages/work_detail_page.dart';
 import '../ui/shell/park_shell.dart';
 import '../ui/tokens/tokens.dart';
@@ -19,6 +22,7 @@ abstract final class ParkRoutes {
   static const String settings = '/settings';
   static const String discovery = '/discovery';
   static const String search = '/search';
+  static const String sources = '/sources';
 
   /// `/work/<sourceId>/<workId>`：详情页（sourceId 与 workId 都是 [Uri.encodeComponent] 过的）。
   static String work(String sourceId, String workId) =>
@@ -54,20 +58,47 @@ abstract final class ParkRouter {
     final Uri uri = Uri.parse(name);
     final String path = uri.path;
 
+    if (path == ParkRoutes.sources) {
+      return _parkPage(
+        Consumer(builder: (BuildContext context, WidgetRef ref, Widget? _) {
+          return SourcesPage(
+            repository: ref.watch(catalogRepositoryProvider),
+          );
+        }),
+        routeSettings,
+      );
+    }
+
     // 内容栈：详情 / 阅读器是全屏页，不在底部导航内。
     final ({String sourceId, String workId})? work = ParkRoutes.parseWork(path);
     if (work != null) {
       return _parkPage(
         Consumer(builder: (BuildContext context, WidgetRef ref, Widget? _) {
           final ContentSession session = ref.watch(contentSessionProvider);
-          return WorkDetailPage(
-            session: session,
-            sourceId: work.sourceId,
-            workId: work.workId,
-            onBack: () => Navigator.of(context).pop(),
-            onOpenReader: (WorkDetail detail, Chapter chapter) {
-              Navigator.of(context).pushNamed(
-                ParkRoutes.read(detail.sourceId, detail.work.id, chapter.id),
+          final WatchListRepository watchList = ref.watch(watchListRepositoryProvider);
+          return FutureBuilder<WorkDetail>(
+            future: session.loadDetail(work.sourceId, work.workId),
+            builder: (BuildContext context, AsyncSnapshot<WorkDetail> snapshot) {
+              // 视频是一等媒体：详情页换成选集式，而不是漫画的章节列表。
+              if (snapshot.hasData && snapshot.data!.work.mediaKind == MediaKind.video) {
+                return VideoDetailPage(
+                  session: session,
+                  sourceId: work.sourceId,
+                  workId: work.workId,
+                  watchList: watchList,
+                  onBack: () => Navigator.of(context).pop(),
+                );
+              }
+              return WorkDetailPage(
+                session: session,
+                sourceId: work.sourceId,
+                workId: work.workId,
+                onBack: () => Navigator.of(context).pop(),
+                onOpenReader: (WorkDetail detail, Chapter chapter) {
+                  Navigator.of(context).pushNamed(
+                    ParkRoutes.read(detail.sourceId, detail.work.id, chapter.id),
+                  );
+                },
               );
             },
           );
@@ -91,12 +122,27 @@ abstract final class ParkRouter {
                 (Chapter c) => c.id == read.chapterId,
                 orElse: () => snapshot.data!.chapters.first,
               );
+              final WatchListRepository watchList = ref.watch(watchListRepositoryProvider);
               return ReaderRouter(
                 session: session,
                 sourceId: read.sourceId,
                 workId: read.workId,
                 chapter: chapter,
                 onBack: () => Navigator.of(context).pop(),
+                // 视频按秒落库（SPEC 8.3）：退出后续播从这里来。
+                onProgress: (Chapter c, int position) {
+                  if (snapshot.data!.work.mediaKind == MediaKind.video) {
+                    watchList.recordProgress(
+                      sourceId: read.sourceId,
+                      workId: read.workId,
+                      chapterId: c.id,
+                      chapterTitle: c.title,
+                      chapterIndex: c.index,
+                      positionSec: position,
+                      durationSec: c.count,
+                    );
+                  }
+                },
                 onChapterChanged: (Chapter next) {
                   Navigator.of(context).pushReplacementNamed(
                     ParkRoutes.read(read.sourceId, read.workId, next.id),

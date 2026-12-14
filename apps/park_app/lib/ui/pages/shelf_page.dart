@@ -114,7 +114,7 @@ class _ShelfTab extends ConsumerWidget {
             icon: Icons.bookmarks_outlined,
             message: FailureCopy.emptyShelf,
             actionLabel: '去装源',
-            onAction: () => _showNotice(context, '还没有可用的源，源管理页会在下一阶段接入。'),
+            onAction: () => Navigator.of(context).pushNamed(ParkRoutes.sources),
           );
         }
         return RefreshIndicator(

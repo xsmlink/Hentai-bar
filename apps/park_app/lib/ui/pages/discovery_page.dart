@@ -109,7 +109,9 @@ class DiscoveryPageState extends State<DiscoveryPage> {
   }
 
   Widget _buildContent(DiscoveryFeed feed) {
-    final List<DiscoveryItem> latest = feed.latestOf(_category);
+    // Hentai-Park 式结构：分类 → 站点行 → 作品横滑（`shelves` 只是 latest 的分组视图，
+    // 不改仓库契约，所以既有 16 条页面测试继续成立）。
+    final List<SourceShelf> shelves = feed.shelves(_category);
     return RefreshIndicator(
       onRefresh: _reload,
       child: ListView(
@@ -122,27 +124,36 @@ class DiscoveryPageState extends State<DiscoveryPage> {
               onTap: () => widget.onOpenSearch?.call(),
             ),
           ),
-          _SectionHeader(
-            title: DiscoveryCopy.continueSection,
-            onMore: () => widget.onOpenCategory?.call(_category.name),
+          if (feed.continueReading.isNotEmpty) ...<Widget>[
+            _SectionHeader(
+              title: DiscoveryCopy.continueSection,
+              onMore: () => widget.onOpenCategory?.call(_category.name),
+            ),
+            DiscoverContinueRow(
+              items: feed.continueReading,
+              onTap: widget.onOpenWork,
+            ),
+            ParkSpacing.gapMd,
+          ],
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: ParkSpacing.lg),
+            child: DiscoverCategoryChips(
+              selected: _category,
+              onChanged: _selectCategory,
+            ),
           ),
-          DiscoverContinueRow(
-            items: feed.continueReading,
-            onTap: widget.onOpenWork,
-          ),
-          ParkSpacing.gapMd,
-          DiscoverCategoryChips(
-            selected: _category,
-            onChanged: _selectCategory,
-          ),
-          _SectionHeader(
-            title: DiscoveryCopy.latestSection,
-            onMore: () => widget.onOpenCategory?.call(_category.name),
-          ),
-          if (latest.isEmpty)
+          ParkSpacing.gapSm,
+          if (shelves.isEmpty)
             _EmptyCategory(onRefresh: _reload)
           else
-            DiscoverUpdateGrid(items: latest, onTap: widget.onOpenWork),
+            for (final SourceShelf shelf in shelves) ...<Widget>[
+              _ShelfHeader(
+                shelf: shelf,
+                onMore: () => widget.onOpenCategory?.call(shelf.sourceId),
+              ),
+              _ShelfRow(shelf: shelf, onTap: widget.onOpenWork),
+              ParkSpacing.gapMd,
+            ],
           _SectionHeader(
             title: DiscoveryCopy.rankingSection,
             onMore: () => widget.onOpenCategory?.call(_category.name),
@@ -152,6 +163,80 @@ class DiscoveryPageState extends State<DiscoveryPage> {
             onTap: widget.onOpenWork,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// 站点行头：图标 + 源名 + 「进入」入口（照 Hentai-Park：一行一个源）。
+class _ShelfHeader extends StatelessWidget {
+  const _ShelfHeader({required this.shelf, required this.onMore});
+
+  final SourceShelf shelf;
+  final VoidCallback onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: ParkSpacing.lg, vertical: ParkSpacing.xs),
+      child: Row(
+        children: <Widget>[
+          CircleAvatar(
+            radius: ParkRadius.button / 2,
+            backgroundColor: colors.primaryContainer,
+            child: Text(
+              shelf.sourceName.characters.isNotEmpty ? shelf.sourceName.characters.first : '?',
+              style: TextStyle(fontSize: ParkFontSize.aux, color: colors.onPrimaryContainer),
+            ),
+          ),
+          ParkSpacing.hGapSm,
+          Expanded(
+            child: Text(
+              shelf.sourceName,
+              style: Theme.of(context).textTheme.titleMedium,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (shelf.notice != null)
+            Text(
+              shelf.notice!,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.outline),
+            ),
+          TextButton(
+            key: ValueKey<String>('shelf-enter-${shelf.sourceId}'),
+            onPressed: onMore,
+            child: const Text('进入'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 站点行：作品横滑（卡片标题 + 作者/页数 + 标签，横向滚动）。
+class _ShelfRow extends StatelessWidget {
+  const _ShelfRow({required this.shelf, required this.onTap});
+
+  final SourceShelf shelf;
+  final ValueChanged<DiscoveryItem>? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 200,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: ParkSpacing.lg),
+        itemCount: shelf.items.length,
+        separatorBuilder: (BuildContext context, int index) => ParkSpacing.hGapMd,
+        itemBuilder: (BuildContext context, int index) {
+          final DiscoveryItem item = shelf.items[index];
+          return SizedBox(
+            width: 150,
+            child: DiscoverUpdateGrid.cardFor(context, item, () => onTap?.call(item), showSource: false),
+          );
+        },
       ),
     );
   }
