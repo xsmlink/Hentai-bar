@@ -1,3 +1,5 @@
+import 'package:park_protocol/park_protocol.dart';
+
 import '../models/library_entry.dart';
 
 /// 书架仓库：收藏 + 最近阅读。
@@ -13,6 +15,10 @@ abstract interface class LibraryRepository {
 
   /// 取单条（不存在返回 null）。
   Future<LibraryEntry?> find(LibraryKey key);
+
+  /// 记住一部作品（打开详情时调用）：落库但不收藏，之后收藏/订阅才有对象。
+  /// 已存在则刷新元数据，幂等。
+  Future<void> remember(String sourceId, Work work);
 
   /// 设置收藏状态；幂等。
   Future<void> setFavorite(LibraryKey key, {required bool favorite});

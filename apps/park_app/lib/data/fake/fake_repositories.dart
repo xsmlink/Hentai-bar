@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:park_protocol/park_protocol.dart';
+
 import '../../domain/models/app_settings.dart';
 import '../../domain/models/download_task.dart';
 import '../../domain/models/failure_copy.dart';
@@ -51,6 +53,15 @@ class FakeLibraryRepository implements LibraryRepository {
       if (entry.key == key) return entry;
     }
     return null;
+  }
+
+  @override
+  Future<void> remember(String sourceId, Work work) async {
+    await _wait(latency);
+    if (_entries.any((LibraryEntry e) => e.key == LibraryKey(sourceId: sourceId, workId: work.id))) {
+      return;
+    }
+    _entries.add(LibraryEntry(sourceId: sourceId, work: work));
   }
 
   @override

@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:park_protocol/park_protocol.dart';
 
 import '../domain/models/content_session.dart';
+import '../domain/models/library_entry.dart';
 import '../domain/models/subscription.dart';
+import '../domain/repositories/library_repository.dart';
 import '../domain/repositories/watch_list_repository.dart';
 import '../ui/pages/reader_router.dart';
 import 'providers.dart';
@@ -118,6 +120,10 @@ abstract final class ParkRouter {
               ref.watch(subscriptionsProvider).valueOrNull ?? const <Subscription>[];
           final String subKey = '${work.sourceId}/${work.workId}';
           final bool subscribed = subs.any((Subscription x) => x.key == subKey);
+          final List<LibraryEntry> favorites =
+              ref.watch(favoritesProvider).valueOrNull ?? const <LibraryEntry>[];
+          final bool favorited = favorites.any((LibraryEntry e) =>
+              e.sourceId == work.sourceId && e.work.id == work.workId);
           return FutureBuilder<WorkDetail>(
             future: session.loadDetail(work.sourceId, work.workId),
             builder: (BuildContext context, AsyncSnapshot<WorkDetail> snapshot) {
@@ -135,6 +141,20 @@ abstract final class ParkRouter {
                 session: session,
                 sourceId: work.sourceId,
                 workId: work.workId,
+                favorite: favorited,
+                onToggleFavorite: (bool next) async {
+                  final WorkDetail d =
+                      await session.loadDetail(work.sourceId, work.workId);
+                  final LibraryRepository lib = ref.read(libraryRepositoryProvider);
+                  // 打开详情即落库：收藏/订阅都要有作品行可挂
+                  await lib.remember(work.sourceId, d.work);
+                  await lib.setFavorite(
+                    LibraryKey(sourceId: work.sourceId, workId: work.workId),
+                    favorite: next,
+                  );
+                  ref.invalidate(favoritesProvider);
+                  ref.invalidate(recentProvider);
+                },
                 subscribed: subscribed,
                 onToggleSubscribe: (bool next) async {
                   final SubscriptionsController c =

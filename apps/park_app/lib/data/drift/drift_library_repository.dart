@@ -3,6 +3,7 @@
 library;
 
 import 'package:park_data/park_data.dart';
+import 'package:park_protocol/park_protocol.dart';
 
 import '../../domain/models/library_entry.dart';
 import '../../domain/repositories/library_repository.dart';
@@ -66,6 +67,11 @@ class DriftLibraryRepository implements LibraryRepository {
     final bool favorite = await _dao.isFavorite(work.id);
     final ReadingRecord? record = await _records.read(key.sourceId, key.workId);
     return _entryOf(work, favorite: favorite, record: record);
+  }
+
+  @override
+  Future<void> remember(String sourceId, Work work) async {
+    await _dao.upsertWork(workUpsertOf(work, sourceId: sourceId));
   }
 
   @override

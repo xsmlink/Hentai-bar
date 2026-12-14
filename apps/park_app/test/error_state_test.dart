@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:park_protocol/park_protocol.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:park_app/app/theme.dart';
 import 'package:park_app/domain/models/app_settings.dart';
@@ -31,6 +32,9 @@ class _BrokenLibraryRepository implements LibraryRepository {
   @override
   Future<void> setFavorite(LibraryKey key, {required bool favorite}) async =>
       _fail();
+
+  @override
+  Future<void> remember(String sourceId, Work work) async => _fail();
 
   @override
   Future<List<String>> groups() async => <String>[];
