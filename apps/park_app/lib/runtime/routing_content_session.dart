@@ -70,6 +70,13 @@ class RoutingContentSession implements ContentSession {
     return _sessionFor(sourceId).then((RuntimeContentSession s) => s.loadChapter(sourceId, chapterId));
   }
 
+  @override
+  Future<List<Work>> search(String sourceId, String query, {int page = 1}) {
+    if (isDemo(sourceId)) return _demo.search(sourceId, query, page: page);
+    return _sessionFor(sourceId)
+        .then((RuntimeContentSession s) => s.search(sourceId, query, page: page));
+  }
+
   /// 释放所有已建的运行时（源卸载/退出时）。
   Future<void> dispose() async {
     for (final RuntimeContentSession s in _sessions.values) {

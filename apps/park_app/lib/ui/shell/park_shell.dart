@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/repository_providers.dart';
+import '../../app/providers.dart';
 import '../../domain/models/discovery_feed.dart';
 import '../../domain/models/search_result.dart';
 import '../../app/routes.dart';

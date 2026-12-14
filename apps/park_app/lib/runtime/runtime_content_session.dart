@@ -87,6 +87,15 @@ class RuntimeContentSession implements ContentSession {
     );
   }
 
+  @override
+  Future<List<Work>> search(String sourceId, String query, {int page = 1}) async {
+    final Validated validated = await _invoke(
+      kMethodSearch,
+      <String, Object?>{'query': query, 'page': page},
+    );
+    return validated.feed!.items;
+  }
+
   /// 释放引擎（源被卸载 / 版本更新时调用）。
   Future<void> dispose() => _engine.dispose();
 }

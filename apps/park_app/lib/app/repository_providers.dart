@@ -16,11 +16,9 @@ import '../data/fake/fake_discovery_repository.dart';
 import '../data/fake/fake_watch_list_repository.dart';
 import '../data/fake/fake_repositories.dart';
 import '../data/fake/fake_subscriptions_repository.dart';
-import '../data/fake/fake_search_repository.dart';
 import '../domain/repositories/catalog_repository.dart';
 import '../domain/repositories/discovery_repository.dart';
 import '../domain/repositories/watch_list_repository.dart';
-import '../domain/repositories/search_repository.dart';
 import '../domain/repositories/downloads_repository.dart';
 import '../domain/repositories/library_repository.dart';
 import '../domain/repositories/progress_repository.dart';
@@ -61,8 +59,7 @@ class _FakeSources implements SourcesRepository {
 final Provider<DiscoveryRepository> discoveryRepositoryProvider =
     Provider<DiscoveryRepository>((Ref ref) => FakeDiscoveryRepository());
 
-final Provider<SearchRepository> searchRepositoryProvider =
-    Provider<SearchRepository>((Ref ref) => FakeSearchRepository());
+
 
 /// 观看列表（视频一等媒体：稍后观看 / 历史 / 续播）。
 final Provider<WatchListRepository> watchListRepositoryProvider =

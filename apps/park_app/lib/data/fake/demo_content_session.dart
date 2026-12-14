@@ -107,6 +107,20 @@ class DemoContentSession implements ContentSession {
     throw ParkError(ErrorCode.notfound, '这一章不在演示库里', sourceKey: sourceId, method: 'chapter');
   }
 
+  @override
+  Future<List<Work>> search(String sourceId, String query, {int page = 1}) async {
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    final String q = query.trim().toLowerCase();
+    return <Work>[
+      for (final Work w in _registry.values)
+        if (sourceOf(w) == sourceId &&
+            (q.isEmpty ||
+                w.title.toLowerCase().contains(q) ||
+                w.tags.any((String t) => t.toLowerCase().contains(q))))
+          w,
+    ];
+  }
+
   static List<Chapter> _chaptersOf(Work work) => <Chapter>[
         for (int i = 1; i <= 3; i++)
           Chapter(

@@ -15,6 +15,8 @@ import '../runtime/routing_content_session.dart';
 import '../runtime/source_diagnostics.dart';
 import '../runtime/webview_source_engine.dart';
 export 'repository_providers.dart';
+import '../data/catalog/catalog_search_repository.dart';
+import '../domain/repositories/search_repository.dart';
 import '../domain/repositories/subscriptions_repository.dart';
 import 'repository_providers.dart';
 import '../domain/models/app_settings.dart';
@@ -38,6 +40,13 @@ final Provider<ContentSession> contentSessionProvider =
     engineFactory: () => WebViewSourceEngine(diagnostics: ref.read(sourceDiagnosticsProvider)),
   );
 });
+
+/// 聚合搜索：搜**已安装的真实源**（没有装源时页面走空态）。
+final Provider<SearchRepository> searchRepositoryProvider =
+    Provider<SearchRepository>((Ref ref) => CatalogSearchRepository(
+          catalog: ref.watch(catalogRepositoryProvider),
+          session: ref.watch(contentSessionProvider),
+        ));
 
 // ---------------------------------------------------------------- 订阅（追更）
 /// 订阅列表。检查更新后 invalidate 它。

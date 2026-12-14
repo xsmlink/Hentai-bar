@@ -36,4 +36,7 @@ class ChapterContent {
 abstract interface class ContentSession {
   Future<WorkDetail> loadDetail(String sourceId, String workId);
   Future<ChapterContent> loadChapter(String sourceId, String chapterId);
+
+  /// 在某个源里搜索；源不支持时抛 `E_UNSUPPORTED`（页面按「该源不支持」处理）。
+  Future<List<Work>> search(String sourceId, String query, {int page = 1});
 }

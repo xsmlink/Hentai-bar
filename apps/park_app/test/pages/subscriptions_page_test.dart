@@ -42,6 +42,10 @@ class _Session implements ContentSession {
   @override
   Future<ChapterContent> loadChapter(String sourceId, String chapterId) async =>
       throw UnimplementedError();
+
+  @override
+  Future<List<Work>> search(String sourceId, String query, {int page = 1}) async =>
+      const <Work>[];
 }
 
 Widget _page(FakeSubscriptionsRepository repo, {ContentSession? session, VoidCallback? onOpen}) =>
