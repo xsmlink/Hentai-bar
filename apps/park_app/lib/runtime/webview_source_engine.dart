@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:park_protocol/park_protocol.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'source_diagnostics.dart';
 import 'source_engine.dart';
 
 /// Android 侧的源运行时：无头 WebView 里跑「适配器 + 源脚本」（`SPEC.md` 5.1 的 WebView 方案）。
@@ -18,14 +19,18 @@ import 'source_engine.dart';
 ///   处理，源管理页可展示；要收紧必须给源加 hosts 声明；
 /// - 无头 WebView 的内存占用按实例算，池化/回收沿用 SPEC 5.2 的参数。
 class WebViewSourceEngine implements SourceEngine {
-  WebViewSourceEngine({this.log});
+  WebViewSourceEngine({this.log, this.diagnostics});
 
   final void Function(String message)? log;
+
+  /// 运行时诊断（访问过的域 / 日志 / 最近错误），给源管理页展示。
+  final SourceDiagnostics? diagnostics;
 
   WebViewController? _controller;
   final Map<String, Object?> _store = <String, Object?>{};
   final Set<String> visitedHosts = <String>{};
   bool _disposed = false;
+  String? _sourceId;
 
   @override
   Future<void> load({
@@ -33,6 +38,7 @@ class WebViewSourceEngine implements SourceEngine {
     required String sourceCode,
     Map<String, Object?> store = const <String, Object?>{},
   }) async {
+    _sourceId = sourceId;
     _store
       ..clear()
       ..addAll(store);
@@ -70,6 +76,7 @@ class WebViewSourceEngine implements SourceEngine {
       'globalThis.__venera.registerVeneraSource(typeof ${classMatch.group(1)} !== "undefined" ? ${classMatch.group(1)} : null);',
     );
     log?.call('源已装载：$sourceId（Venera ComicSource）');
+    diagnostics?.log(sourceId, '源已装载（Venera ComicSource）');
   }
 
   @override
@@ -77,6 +84,7 @@ class WebViewSourceEngine implements SourceEngine {
     if (_disposed || _controller == null) {
       throw EngineUnavailable('源运行时未就绪');
     }
+    try {
     final String raw = await _eval(
       'JSON.stringify(await globalThis.__invoke(${jsonEncode(method)}, ${jsonEncode(params)}))',
     );
@@ -86,6 +94,11 @@ class WebViewSourceEngine implements SourceEngine {
     }
     if (decoded is Map && decoded['ok'] == true) return decoded['data'];
     throw ParkError(ErrorCode.internal, '运行时返回了无法识别的结果', method: method);
+    } on ParkError catch (e) {
+      final String? id = _sourceId;
+      if (id != null) diagnostics?.error(id, e);
+      rethrow;
+    }
   }
 
   @override
@@ -148,6 +161,8 @@ class WebViewSourceEngine implements SourceEngine {
           throw ParkError(ErrorCode.host, '只允许 http/https：$url');
         }
         visitedHosts.add(uri.host);
+        final String? sid = _sourceId;
+        if (sid != null) diagnostics?.host(sid, uri.host);
         final HttpClient client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
         try {
           final HttpClientRequest req = await client.openUrl(
@@ -185,6 +200,8 @@ class WebViewSourceEngine implements SourceEngine {
         return true;
       case 'log.write':
         log?.call('[${args['level']}] ${args['msg']}');
+        final String? sid = _sourceId;
+        if (sid != null) diagnostics?.log(sid, '[${args['level']}] ${args['msg']}');
         return null;
       case 'now':
         return DateTime.now().millisecondsSinceEpoch;

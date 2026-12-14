@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/fake/demo_content_session.dart';
 import '../domain/models/content_session.dart';
 import '../runtime/routing_content_session.dart';
+import '../runtime/source_diagnostics.dart';
 import '../runtime/webview_source_engine.dart';
 export 'repository_providers.dart';
 import 'repository_providers.dart';
@@ -21,13 +22,17 @@ import '../domain/models/view_options.dart';
 import '../domain/repositories/downloads_repository.dart';
 
 // ---------------------------------------------------------------- 内容会话
+/// 各源运行时诊断（访问过的域 / 日志 / 最近错误）；源管理页订阅它。
+final Provider<SourceDiagnostics> sourceDiagnosticsProvider =
+    Provider<SourceDiagnostics>((Ref ref) => SourceDiagnostics());
+
 /// 详情 / 章节内容的来源：演示作品走内置库，**已安装的真实源**走 WebView 运行时。
 final Provider<ContentSession> contentSessionProvider =
     Provider<ContentSession>((Ref ref) {
   return RoutingContentSession(
     demoSession: DemoContentSession(),
     catalog: ref.watch(catalogRepositoryProvider),
-    engineFactory: () => WebViewSourceEngine(),
+    engineFactory: () => WebViewSourceEngine(diagnostics: ref.read(sourceDiagnosticsProvider)),
   );
 });
 

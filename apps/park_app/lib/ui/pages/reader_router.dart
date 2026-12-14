@@ -6,6 +6,7 @@ import '../../media/comic/comic_models.dart';
 import '../../media/image/image_decoder.dart';
 import '../../media/image/network_image_decoder.dart';
 import '../../media/novel/novel_models.dart';
+import '../../media/video/default_player.dart';
 import '../../media/video/player_controller.dart';
 import '../tokens/tokens.dart';
 import 'player_page.dart';
@@ -103,19 +104,7 @@ class _ReaderRouterState extends State<ReaderRouter> {
   Widget build(BuildContext context) {
     final ChapterContent? content = _content;
     if (_failed) {
-      return Scaffold(
-        appBar: AppBar(leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: widget.onBack)),
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const Text('这一章暂时打不开'),
-              SizedBox(height: ParkSpacing.md),
-              OutlinedButton(onPressed: _load, child: const Text('重试')),
-            ],
-          ),
-        ),
-      );
+      return _shellError();
     }
     if (content == null) {
       return Scaffold(
@@ -133,58 +122,95 @@ class _ReaderRouterState extends State<ReaderRouter> {
       },
       child: Stack(
         children: <Widget>[
-          switch (payload) {
-      ComicPayload(:final List<ComicPage> pages) => ComicReaderPage(
+          _readerFor(payload),
+          // 只有漫画阅读器没有自己的返回入口（播放器/小说页各自有），
+          // 所以这层悬浮返回键**只在漫画时显示**，避免出现两个「返回」。
+          if (payload is ComicPayload)
+            Positioned(
+              top: ParkSpacing.sm,
+              left: ParkSpacing.sm,
+              child: SafeArea(
+                child: Material(
+                  color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.72),
+                  shape: const CircleBorder(),
+                  elevation: ParkLayers.hairline,
+                  child: IconButton(
+                    tooltip: '返回',
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: widget.onBack,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _shellError() => Scaffold(
+        appBar: AppBar(leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: widget.onBack)),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const Text('这一章暂时打不开'),
+              SizedBox(height: ParkSpacing.md),
+              OutlinedButton(onPressed: _load, child: const Text('重试')),
+            ],
+          ),
+        ),
+      );
+
+  /// 按内容载荷挑阅读器（三种媒体各自的页面）。
+  Widget _readerFor(ChapterPayload payload) {
+    switch (payload) {
+      case ComicPayload(:final List<ComicPage> pages):
+        return ComicReaderPage(
           sourceId: widget.sourceId,
           workId: widget.workId,
-          chapter: ComicChapter(id: widget.chapter.id, title: widget.chapter.title, pages: pages, index: widget.chapter.index),
+          chapter: ComicChapter(
+            id: widget.chapter.id,
+            title: widget.chapter.title,
+            pages: pages,
+            index: widget.chapter.index,
+          ),
           decoder: _decoderFor(pages),
           initialPage: widget.initialPage,
           cropMargins: widget.cropMargins,
           onChapterChanged: (ComicChapterStep step) => _stepChapter(step),
           onPageChanged: (int page) => widget.onProgress?.call(widget.chapter, page),
-        ),
-      NovelPayload(:final String content, :final String? title) =>
-        NovelReaderPage(
-          chapter: NovelChapter(id: widget.chapter.id, title: title ?? widget.chapter.title, text: content, index: widget.chapter.index),
+        );
+      case NovelPayload(:final String content, :final String? title):
+        return NovelReaderPage(
+          chapter: NovelChapter(
+            id: widget.chapter.id,
+            title: title ?? widget.chapter.title,
+            text: content,
+            index: widget.chapter.index,
+          ),
           initialCharOffset: widget.initialCharOffset,
           onProgress: (NovelChapter chapter, int charOffset, int _) =>
               widget.onProgress?.call(widget.chapter, charOffset),
-        ),
-      VideoPayload() => PlayerPage(
-          controller: (widget.playerFactory ?? FakePlayerController.new)(),
-          source: VideoSource.fromChapter(
-            title: widget.chapter.title,
-            streams: payload.streams,
-            subtitles: payload.streams.expand((VideoStream s) => s.subtitles).toList(),
-          ),
-          chapterId: widget.chapter.id,
-          onNextEpisode: null,
-          progressSink: _CallbackProgressSink(
-            onSave: (int seconds) => widget.onProgress?.call(widget.chapter, seconds),
-          ),
-        ),
-          },
-          // 只有漫画阅读器没有自己的返回入口（播放器/小说页各自有），
-          // 所以这层悬浮返回键**只在漫画时显示**，避免出现两个「返回」。
-          if (payload is ComicPayload)
-            Positioned(
-            top: ParkSpacing.sm,
-            left: ParkSpacing.sm,
-            child: SafeArea(
-              child: Material(
-                color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.72),
-                shape: const CircleBorder(),
-                elevation: ParkLayers.hairline,
-                child: IconButton(
-                  tooltip: '返回',
-                  icon: const Icon(Icons.arrow_back),
-                  onPressed: widget.onBack,
-                ),
-              ),
-            ),
-          ),
-        ],
+        );
+      case VideoPayload(:final List<VideoStream> streams):
+        return _buildPlayer(VideoSource.fromChapter(
+          title: widget.chapter.title,
+          streams: streams,
+          subtitles: streams.expand((VideoStream s) => s.subtitles).toList(),
+        ));
+    }
+  }
+
+  /// 播放页：默认按流地址选实现（http → 真实播放，synthetic → 假控制器），测试可注入。
+  Widget _buildPlayer(VideoSource source) {
+    final PlayerController controller = (widget.playerFactory ?? () => defaultPlayerFor(source))();
+    return PlayerPage(
+      controller: controller,
+      source: source,
+      chapterId: widget.chapter.id,
+      onNextEpisode: null,
+      progressSink: _CallbackProgressSink(
+        onSave: (int seconds) => widget.onProgress?.call(widget.chapter, seconds),
       ),
     );
   }

@@ -74,6 +74,7 @@ abstract final class ParkRouter {
         Consumer(builder: (BuildContext context, WidgetRef ref, Widget? _) {
           return SourcesPage(
             repository: ref.watch(catalogRepositoryProvider),
+            diagnostics: ref.watch(sourceDiagnosticsProvider),
           );
         }),
         routeSettings,
