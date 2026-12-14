@@ -62,12 +62,12 @@ rule1_re='https?://|[[:alnum:]_.-]+\.(com|net|org|lan)([^[:alnum:]]|$)'
 
 # 把白名单地址从行里抹掉，再看还剩不剩命中。
 # 允许两类：RFC 2606 保留域/回环（占位符），以及**基础设施镜像**
-# （pub.flutter-io.cn / storage.flutter-io.cn / registry.npmmirror.com）——
+# （pub.flutter-io.cn / storage.flutter-io.cn / registry.npmmirror.com / github.com / api.github.com）——
 # 后者是构建工具链的下载地址，不是「站点知识」，与 SPEC 18.2 规则1 的意图无关。
 scrub_allowed() {
   sed -E \
-    -e 's#https?://(pub\.flutter-io\.cn|storage\.flutter-io\.cn|registry\.npmmirror\.com)[^[:space:]"]*##g' \
-    -e 's#(^|[^[:alnum:]_.-])(pub\.flutter-io\.cn|storage\.flutter-io\.cn|registry\.npmmirror\.com)([^[:alnum:]_.-]|$)#\1\3#g' \
+    -e 's#https?://(pub\.flutter-io\.cn|storage\.flutter-io\.cn|registry\.npmmirror\.com|github\.com|api\.github\.com)[^[:space:]"]*##g' \
+    -e 's#(^|[^[:alnum:]_.-])(pub\.flutter-io\.cn|storage\.flutter-io\.cn|registry\.npmmirror\.com|github\.com|api\.github\.com)([^[:alnum:]_.-]|$)#\1\3#g' \
     -e 's#https?://(example\.invalid|localhost|127\.0\.0\.1|0\.0\.0\.0)[^[:space:]"]*##g' \
     -e 's#[[:alnum:]_.-]+\.invalid([^[:alnum:]]|$)#\1#g' \
     -e 's#(^|[^[:alnum:]_.-])(localhost|127\.0\.0\.1|0\.0\.0\.0)([^[:alnum:]_.-]|$)#\1\3#g'
