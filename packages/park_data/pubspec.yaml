@@ -1,0 +1,20 @@
+name: park_data
+description: 阅读器存储层 — drift/SQLite 表结构、迁移、DAO、FTS5 索引、备份 JSON 与宿主偏好落盘。
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  park_media:
+    path: ../park_media
+  park_runtime:
+    path: ../park_runtime
+  drift: ^2.28.0
+  sqlite3: ^2.7.0
+
+dev_dependencies:
+  drift_dev: ^2.28.0
+  build_runner: ^2.4.13
+  test: ^1.25.0

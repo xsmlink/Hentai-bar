@@ -15,7 +15,7 @@ ROOT="$(cd "$HERE/.." && pwd)"
 # 需要国内镜像时自行 `export PUB_HOSTED_URL=...`——脚本里不写死任何域名：
 # 壳仓库出现具体域名会被 ci_guard.sh 规则1 拦（SPEC 18.2）。
 
-PACKAGES="${SRCLI_PACKAGES:-packages/park_protocol packages/park_runtime packages/park_media tools/srcli}"
+PACKAGES="${SRCLI_PACKAGES:-packages/park_protocol packages/park_runtime packages/park_media packages/park_data tools/srcli}"
 SKIP_MISSING="${SKIP_MISSING:-0}"
 
 fail=0
