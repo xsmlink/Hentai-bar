@@ -78,6 +78,34 @@ bash tools/build_apk.sh                       # 约 40 s，产出 42 MB APK
 真正的 release 包用 `.github/workflows/release-apk.yml`（GitHub x86_64 runner，`workflow_dispatch` 或打 tag 触发）。
 本机 `adb` 也是 x86_64，装不了也连不上设备：安装请用手机文件管理器点开 APK。
 
+
+## 3.2 P3-c/d 第二批：全链路打通（2026-12-14）
+
+参考基线与差距矩阵见 `docs/reference-gap-matrix.md`。本批交付的是**第一条真实用户路径**，
+不再是四个互不相通的演示页。
+
+| 项 | 内容 | 证据 |
+|---|---|---|
+| 持久化 | `main.dart` 启动即打开 drift 真库（`path_provider` 应用私有目录）；打开失败回退内存库 | `persistentStorageProvider` |
+| 装配 | `app/repository_providers.dart` 唯一 Composition Root；UI 不感知存储方式 | `architecture_test` |
+| 内容会话 | `ContentSession` 抽象；`DemoContentSession` 改为注册表，发现/搜索每条种子都能打开 | `test/flows` |
+| 导航 | 五入口：发现 / 搜索 / 书架（收藏·最近·历史）/ 下载 / 我的 | `routes_test` |
+| 发现页 | 继续看、分类、最新更新、榜单、下拉刷新、骨架屏、失败重试 | 7 条 widget 测试 |
+| 搜索页 | 历史 chips、筛选、按源分组↔合并、单源重试、「N 个源仍在搜索」、分页 | 9 条 widget 测试 |
+| 详情页 | 封面、标题、标签、简介折叠、章节正/倒序、开始/继续阅读 | 流程测试 |
+| 阅读器路由 | 按 `mediaKind` 路由到漫画/小说/视频；`PopScope` + 统一返回键 | 流程测试 |
+
+**真实操作路径测试** `test/flows/discovery_to_reader_flow_test.dart`：
+发现 → 详情（章节 · 3）→ 漫画阅读器 → 返回 → 详情 → 小说阅读器，全部由真实控件驱动（122 条全绿）。
+
+**本批修掉的真机缺陷**
+1. 阅读器没有可见返回入口：漫画阅读器无 AppBar，用户会被困在页里 → `PopScope` 兜系统返回 + 路由层统一返回键。
+2. 发现种子 id 与内容库不一致，点开详情直接失败 → 单一事实源（种子登记进会话）。
+
+**门禁经验（已固化到本地流程）**
+CI 的「依赖与静态检查」在跑测试**之前**先 `flutter analyze`，且把 warning 当失败。
+本地只跑 `flutter test` 会漏掉未使用 import 这类问题 → 提交前必须 `flutter analyze && flutter test`。
+
 ## 4. 待确认清单（P3）
 
 | # | 位置 | 默认值 | 理由 |
