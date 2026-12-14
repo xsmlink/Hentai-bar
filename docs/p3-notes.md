@@ -106,6 +106,55 @@ bash tools/build_apk.sh                       # 约 40 s，产出 42 MB APK
 CI 的「依赖与静态检查」在跑测试**之前**先 `flutter analyze`，且把 warning 当失败。
 本地只跑 `flutter test` 会漏掉未使用 import 这类问题 → 提交前必须 `flutter analyze && flutter test`。
 
+
+## 3.3 P3-d：视频一等媒体 + 站点货架 + 真实源目录（2026-12-14）
+
+### 真实源能跑通（不是虚构种子）
+
+用户的源索引是 **Venera `ComicSource` 脚本**（`index.json` 的 49 个漫画源：`{name,url,key,version}`），
+不是 Park 原定的 `Source.register` 协议。结论：**不改源，写转换器**——壳只认一套协议。
+
+`harness/venera_adapter.js` 只提供源真正用到的 5 个宿主原语，把源适配成 Park 协议：
+
+| 源用到的 | Park 对应 |
+|---|---|
+| `Network.get/put/delete` → `{status, body}` | `bridge.fetch` → `{status, text}` |
+| `loadData/saveData/deleteData`、`loadSetting/saveSetting` | 每源 `bridge.store`（源当同步用 → 宿主预取灌内存、写异步落盘） |
+| `Convert.encodeUtf8/encodeBase64` | 适配器内置纯 JS |
+| `explore[i].load(page)` / `search.load` / `comic.loadInfo` / `comic.loadEp` | `feed` / `search` / `detail` / `chapter` |
+
+**证据**：`node harness/probe_venera.mjs`——真实 Lanraragi 源一个字不改，8 项断言全绿
+（四方法、`stars` 透传、`Map` 章节 展开、分页游标落 store）。已纳入 `tools/run_all_tests.sh`，CI 守护。
+
+### 视频（参考 Han1meViewer / Hentai-Park）
+
+- `VideoDetailPage`：海报位 + 续播标签「继续播放 第 N 集 · mm:ss」+ **选集网格**（集数/标题/时长）+ 稍后观看；路由按 `mediaKind=video` 自动进入
+- `WatchListRepository`：稍后观看 / 观看历史 / 续播位置（按秒，SPEC 8.3）
+- 真实操作路径测试 `test/flows/video_flow_test.dart`：发现 → 视频详情（续播标签 + 当前集高亮 + 时长）→ 播放器 → 返回
+
+### 发现页（照 Hentai-Park：分类 → 站点行 → 作品横滑）
+
+- `DiscoveryFeed.shelves()`：`latest` 按源分组的视图，不改仓库契约（原 16 条页面测试继续成立）
+- 每源一行货架（行头：图标 + 源名 + 进入）；卡片复用 `cardFor`，货架内不再重复显示源名
+
+### 源目录（用户的真实索引）
+
+- `HttpCatalogRepository`：解析 49 条 `{name,url,key,version}`，安装时下载脚本到应用私有目录
+- **索引地址不写死在壳里**（SPEC 18.2）：`--dart-define=PARK_CATALOG_INDEX=…` 构建时注入；
+  未注入时用打包的离线快照 `assets/venera_index.json`（49 个源仍可装）
+- `SourcesPage`：安装 / 卸载；书架「去装源」真的进源页
+- CI：`ci_guard` 豁免 `apps/*/assets/*.json`（用户自己的源目录数据，属规则1 明确豁免的配置文件）
+
+### 待确认
+
+| # | 位置 | 默认值 | 说明 |
+|---|---|---|---|
+| Q1 | 源索引地址 | 构建参数注入 | 要在 release 包里带实时索引，需要在仓库 Settings → Secrets 加 `PARK_CATALOG_INDEX`（当前 token 无 `Secrets` 权限，没代劳） |
+| Q2 | 安装源后的运行 | 演示库 | 源装好后的真实 `feed/search` 走 `RuntimeHost` + `loadVenera`，接线在下一步 |
+| Q3 | Venera 宿主原语 | 只实现源用到的 5 个 | 其余（评论/收藏同步/标签翻译）按源实际需要再加，先不铺开 |
+
+**门禁经验（本轮）**：本地必须 `flutter analyze && flutter test` 后再提交；探针/ mock 要**自带、不依赖外部进程**（`pkill -f` 曾把自己的 shell 一起杀掉）。
+
 ## 4. 待确认清单（P3）
 
 | # | 位置 | 默认值 | 理由 |
