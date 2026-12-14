@@ -31,7 +31,7 @@ if [ "$MODE" != "--download-only" ]; then
   step "推送到 github.com/$REPO（token 走 http.extraheader，不落 .git/config）"
   cd "$ROOT" || exit 1
   AUTH="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-  git -c "http.extraheader=Authorization: Basic $AUTH" push "https://github.com/$REPO.git" HEAD:main --force-with-lease 2>&1 | tail -5
+  git -c "http.extraheader=Authorization: Basic $AUTH" push "https://github.com/$REPO.git" HEAD:main 2>&1 | tail -5
   rc=${PIPESTATUS[0]}
   [ "$rc" -eq 0 ] || { echo "推送失败（rc=$rc）"; exit "$rc"; }
   git remote remove origin 2>/dev/null || true
