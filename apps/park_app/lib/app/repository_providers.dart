@@ -72,10 +72,16 @@ final Provider<CatalogRepository> catalogRepositoryProvider =
     Provider<CatalogRepository>((Ref ref) {
   final String? scriptsDir = ref.watch(scriptsDirProvider);
   return HttpCatalogRepository(
-    indexUrl: 'https://cdn.jsdelivr.net/gh/xsmlink/my-venera-sources@main/index.json',
+    indexUrl: ref.watch(catalogIndexUrlProvider),
     scriptsDir: Directory(scriptsDir ?? '${Directory.systemTemp.path}/park-sources'),
   );
 });
 
 /// 源脚本落盘目录；由 main.dart 用 path_provider 覆盖。
 final Provider<String?> scriptsDirProvider = Provider<String?>((Ref ref) => null);
+
+/// 源索引地址（用户的 Venera index.json）。壳里不写死任何地址——由 main.dart 注入，
+/// 以后在设置里换索引也只改这一个 provider。
+final Provider<String> catalogIndexUrlProvider = Provider<String>((Ref ref) {
+  throw UnimplementedError('catalogIndexUrlProvider 必须由 main.dart 覆盖：源索引地址不写死在壳里');
+});

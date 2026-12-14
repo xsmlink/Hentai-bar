@@ -32,8 +32,18 @@ step() { printf '\033[1;36m[apk]\033[0m %s\n' "$*"; }
 step "构建 debug APK（仅 arm64）"
 # aapt2 是 x86_64 二进制：用 qemu 包装版（见 docs/p3-notes.md），通过 Gradle 项目属性注入，
 # 不写进 gradle.properties，避免把本机路径带给别人。
+# 源索引地址用 --dart-define 传入（SPEC 18.2：仓库里不出现域名）。
+# 不传就只带打包的离线快照（App 仍可用，装源时用快照里的 49 个源）。
+#   PARK_CATALOG_INDEX='<你的源索引地址，指向一个 index.json>' bash tools/build_apk.sh
+if [ -n "${PARK_CATALOG_INDEX:-}" ]; then
+  step "源索引：已通过 PARK_CATALOG_INDEX 注入"
+  DEFINE_ARGS=(--dart-define="PARK_CATALOG_INDEX=$PARK_CATALOG_INDEX")
+else
+  step "未设置 PARK_CATALOG_INDEX：只带离线源快照"
+  DEFINE_ARGS=()
+fi
 (cd "$APP" && env ORG_GRADLE_PROJECT_android.aapt2FromMavenOverride=/opt/android-aapt2/aapt2 \
-  flutter build apk --debug --target-platform android-arm64)
+  flutter build apk --debug --target-platform android-arm64 "${DEFINE_ARGS[@]}")
 
 APK="$APP/build/app/outputs/flutter-apk/app-debug.apk"
 TMP="$(mktemp -d)"

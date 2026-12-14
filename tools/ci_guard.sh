@@ -10,6 +10,8 @@
 #   apps/*/android|ios|web|linux|macos|windows/（flutter create 生成的平台脚手架，
 #     里面必然有命名空间 URL 与 gradle 分发地址，不属于「壳代码」）
 #   *.iml  gradlew  gradlew.bat（IDE / gradle 生成物）
+#   apps/*/assets/*.json（源目录数据：用户自己的 index.json 快照，属 SPEC 18.2 明确豁免的「配置文件」；
+#     壳代码里仍不许出现地址，索引 URL 由 main.dart 注入）
 #   *.md（文档里写域名是正常的）  pubspec.lock（pub 生成的，含镜像地址）
 #   ci_guard.sh 自身（它就是规则文本，必然包含被禁的字符串）
 #
@@ -45,6 +47,7 @@ mapfile -t files < <(
     -not -name 'gradlew.bat' \
     -not -path 'apps/*/analysis_options.yaml' \
     -not -name 'pubspec.lock' \
+    -not -path '*/assets/*.json' \
     -not -name '*.png' \
     -not -name '*.jpg' \
     -not -name '*.zip' \

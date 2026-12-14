@@ -28,9 +28,15 @@ jobs:
           flutter analyze
           flutter test
       - name: 构建 release APK
+        # 源索引地址通过构建参数注入（SPEC 18.2：仓库源码里不出现域名）；
+        # 仓库 secret 没配时只带离线源快照，App 仍可用。
         run: |
           cd apps/park_app
-          flutter build apk --release --target-platform android-arm64
+          ARGS=()
+          if [ -n "${{ secrets.PARK_CATALOG_INDEX }}" ]; then
+            ARGS+=(--dart-define="PARK_CATALOG_INDEX=${{ secrets.PARK_CATALOG_INDEX }}")
+          fi
+          flutter build apk --release --target-platform android-arm64 "${ARGS[@]}"
       - uses: actions/upload-artifact@v4
         with:
           name: park-app-release

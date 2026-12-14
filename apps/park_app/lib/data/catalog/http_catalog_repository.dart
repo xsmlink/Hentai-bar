@@ -32,10 +32,15 @@ class HttpCatalogRepository implements CatalogRepository {
     if (_cache != null) return _markInstalled(_cache!);
     await Future<void>.delayed(latency);
     List<Object?> raw;
-    try {
-      raw = await _fetchIndex();
-    } catch (_) {
+    // 索引地址为空（未用 --dart-define 注入）时直接用打包快照，不发请求。
+    if (indexUrl.trim().isEmpty) {
       raw = await _localSnapshot();
+    } else {
+      try {
+        raw = await _fetchIndex();
+      } catch (_) {
+        raw = await _localSnapshot();
+      }
     }
     final List<CatalogSource> sources = <CatalogSource>[
       for (final Object? e in raw)

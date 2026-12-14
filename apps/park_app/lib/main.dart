@@ -29,6 +29,11 @@ Future<void> main() async {
         ],
         // 源脚本目录即使回退内存库也要有（否则装源写到临时目录，重启即丢）
         if (_scriptsDir != null) scriptsDirProvider.overrideWithValue(_scriptsDir!),
+        // 用户的源索引地址用 --dart-define=PARK_CATALOG_INDEX=... 注入（构建参数，不进源码）。
+        // 没注入时为空字符串 → 仓库直接用打包的离线快照，壳代码里不出现任何域名（SPEC 18.2）。
+        catalogIndexUrlProvider.overrideWithValue(
+          const String.fromEnvironment('PARK_CATALOG_INDEX', defaultValue: ''),
+        ),
       ],
       child: const ParkApp(),
     ),
