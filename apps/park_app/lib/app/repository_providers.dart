@@ -80,8 +80,9 @@ final Provider<CatalogRepository> catalogRepositoryProvider =
 /// 源脚本落盘目录；由 main.dart 用 path_provider 覆盖。
 final Provider<String?> scriptsDirProvider = Provider<String?>((Ref ref) => null);
 
-/// 源索引地址（用户的 Venera index.json）。壳里不写死任何地址——由 main.dart 注入，
-/// 以后在设置里换索引也只改这一个 provider。
-final Provider<String> catalogIndexUrlProvider = Provider<String>((Ref ref) {
-  throw UnimplementedError('catalogIndexUrlProvider 必须由 main.dart 覆盖：源索引地址不写死在壳里');
-});
+/// 源索引地址（用户的 Venera index.json）。壳里不写死任何地址——由 main.dart 用
+/// `--dart-define` 注入，以后在设置里换索引也只改这一个 provider。
+///
+/// 默认空串 = 不联网，直接用打包的离线快照（测试与首装都走这条路），
+/// 不要用「未覆盖就抛异常」的哨兵：任何没覆盖它的测试/预览一进源页就崩。
+final Provider<String> catalogIndexUrlProvider = Provider<String>((Ref ref) => '');
