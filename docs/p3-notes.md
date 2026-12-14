@@ -206,6 +206,24 @@ CI 的「依赖与静态检查」在跑测试**之前**先 `flutter analyze`，�
 | B2 | 无头 WebView 兼容性 | Dart 侧协议与路由已有测试；真机 JS 通道未验证 | 装机后点开一个源试 feed，失败按日志定位 |
 | B3 | 本机 arm64 无法跑 CMake | 带原生插件的包只能由 CI 产出 | CI（x86_64）出包；本机只跑 analyze/test |
 
+
+## 3.7 P3-h：漫画真实位图渲染（2026-12-15）
+
+此前阅读器用的是合成解码器（只有几何、没有画面）。这一版把「真源 → 真图」接通：
+
+| 件 | 作用 |
+|---|---|
+| `media/image/network_image_decoder.dart` | 按页 URL + 源给的 headers 下载 → `instantiateImageCodec` 解码成 `ui.Image`；失败映射 `E_NETWORK` / `E_TIMEOUT` / `E_PARSE` |
+| `DecodedImage.raster` | 解码结果带上位图；合成解码器仍为 null（测试/演示不画图） |
+| `ImagePipeline` | 位图随几何一起带出，**缓存命中也能画**（几何进 LRU，位图单独存一份） |
+| `MediaPageTile` | `drawImageRect` 只画属于该切片的那几行，并裁掉首片顶白边 / 末片底白边 |
+| `ReaderRouter` | 按页 URL 选解码器：`http(s)` → 真实下载解码；`synthetic://` → 合成 |
+
+**测试**：3 条（位图随管线传递、有无位图的占位逻辑、非 http 地址拒绝）。全套 **146 条**通过。
+
+**测试经验（已写入用例注释）**：`testWidgets` 里解码图片必须放在 `tester.runAsync` 内，
+否则假时钟不推进引擎解码回调，用例会挂死到超时（现象是 flutter_tester 被 SIGTERM）。
+
 ## 4. 待确认清单（P3）
 
 | # | 位置 | 默认值 | 理由 |
