@@ -79,11 +79,9 @@ class ParkDatabase extends _$ParkDatabase {
           await ensureWorksFtsSchema(this);
         },
         onUpgrade: (Migrator m, int from, int to) async {
-          // v2 预留：这里将只放加法语句，例如
-          //   if (from < 2) await m.addColumn(works, works.tags);
-          // 现在没有 v2 变更，所以这一支是空的——升级路径本身已经存在并有测试覆盖。
+          // 每次升级一个具名函数，只做加法；v2 目前是空迁移。
           if (from < 2) {
-            // 空迁移：不碰任何表，行数必须原样保留。
+            await migrateV1ToV2(m);
           }
           await upgradeHook?.call(this, from, to);
         },
@@ -92,6 +90,19 @@ class ParkDatabase extends _$ParkDatabase {
           await ensureWorksFtsSchema(this);
         },
       );
+
+  /// **v1 → v2 迁移（预留，空迁移）**。
+  ///
+  /// v2 还没有表结构变更，函数体保持为空；具名函数的意义是：
+  /// 下次真加表/加可空列只改这里，[migration] 的分发不用动。
+  /// `test/migration_test.dart` 已用 `schemaVersionOverride: 2` 打开同一个 v1 文件库，
+  /// 断言空迁移后 `favorites` / `progress` 的行数与内容原样保留、`user_version` 变 2。
+  ///
+  /// 只做加法：`await m.createTable(newTable);` / `await m.addColumn(works, works.tags);`。
+  /// 破坏性变更必须先改 `SPEC.md` 9.2/9.3，并在函数里做「备份 → 转换 → 校验行数」。
+  Future<void> migrateV1ToV2(Migrator m) async {
+    // v2：无结构变更（空的加法分支）。
+  }
 
   /// 读 SQLite 的 `PRAGMA user_version`（= [schemaVersion]），测试断言用。
   Future<int> readUserVersion() async {

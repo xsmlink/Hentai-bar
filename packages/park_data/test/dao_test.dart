@@ -128,6 +128,21 @@ void main() {
     expect(await db.countRows('favorites'), 1);
   });
 
+  test('toggleFavorite 两次回到原状，返回切换后的状态', () async {
+    final int id = await seedWork(remoteId: 'toggle', title: '开关');
+
+    expect(await dao.toggleFavorite(id, groupId: 'g1', createdAt: 5), isTrue);
+    expect(await dao.isFavorite(id), isTrue);
+    expect(await db.countRows('favorites'), 1);
+    final FavoriteEntry entry = (await dao.listFavorites()).single;
+    expect(entry.favorite.groupId, 'g1');
+
+    // 再切一次：取消收藏，行消失（不留下 createdAt 为空的空行）。
+    expect(await dao.toggleFavorite(id), isFalse);
+    expect(await dao.isFavorite(id), isFalse);
+    expect(await db.countRows('favorites'), 0);
+  });
+
   test('recordHistory 幂等且按 last_at 倒序', () async {
     final int a = await seedWork(remoteId: 'a', title: 'A');
     final int b = await seedWork(remoteId: 'b', title: 'B');

@@ -320,6 +320,25 @@ class ParkDao {
         .go();
   }
 
+  /// 收藏开关：已收藏则取消、未收藏则加入，返回**切换后**的状态
+  /// （`true` = 现在已收藏）。读-改-写在一个事务里，两次快速点击不会互相覆盖。
+  ///
+  /// 书架页的一颗星按钮就调它；需要显式控制时用 [favorite] / [unfavorite]。
+  Future<bool> toggleFavorite(
+    int workId, {
+    String? groupId,
+    int? createdAt,
+  }) {
+    return db.transaction(() async {
+      if (await isFavorite(workId)) {
+        await unfavorite(workId);
+        return false;
+      }
+      await favorite(workId, groupId: groupId, createdAt: createdAt);
+      return true;
+    });
+  }
+
   /// 是否已收藏。
   Future<bool> isFavorite(int workId) async {
     final FavoriteRow? row =

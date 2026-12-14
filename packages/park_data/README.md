@@ -36,6 +36,7 @@ final workId = await dao.upsertWork(WorkUpsert(
 await dao.upsertChapters(workId, [ChapterUpsert(remoteId: 'c1', index: 1, title: '第一章')]);
 await dao.saveProgress(workId: workId, chapterRemoteId: 'c1', charOffset: 4096);
 await dao.searchWorks('拾荒');            // [WorkRow(...)]
+await dao.toggleFavorite(workId);         // true = 现在是收藏；再调一次取消
 
 final backup = BackupService(dao);
 final String json = await backup.exportBackupJson();
@@ -66,11 +67,33 @@ final persistence = DriftHostPreferencePersistence(dao); // ns='host'
 2. `history.work_id` 作为主键：9.1 没声明键，`recordHistory` 需要幂等（一个作品一条），
    并在 `last_at` 上单独建索引。
 
+### DDL 与 9.2 的逐列对应
+
+`PRAGMA table_info` 的实测列名（drift 把 Dart 的 camelCase 自动转 snake_case，
+所以 `sourceId` → `source_id`）：
+
+| 表 | 9.1 / 9.2 列出的列 | 实际列 | 追加列（可空，9.3 允许的加法） |
+|---|---|---|---|
+| `sources` | id, name, version, apiVersion, mediaKind, enabled, stats | 同左 | `manifest`（manifest 原文，诊断/重装）、`installed_at`、`updated_at` |
+| `works` | id, sourceId, remoteId, title, author, cover, summary, mediaKind, extra, updatedAt | 同左 | `tags`（见上） |
+| `work_alias` | canonicalId, sourceId, workId, score | 同左 | `id`（自增 PK，无自然键）、`created_at` |
+| `chapters` | workId, remoteId, **index**, title, count | id, work_id, remote_id, **index**, title, count | `group`（源的分组名）、`updated_at` |
+| `progress` | workId, chapterId, charOffset, page, positionSec, updatedAt | 同左 | `chapter_remote_id`（章节的源侧 id，换源/重装后仍能定位） |
+| `favorites` | workId, groupId, createdAt | 同左 | — |
+| `downloads` | id, workId, chapterId, state, bytes, path, error | 同左（id 自增） | `updated_at` |
+| `history` | workId, lastAt | 同左 | — |
+| `kv` | ns, key（PK 两者） | ns, key, value | `updated_at` |
+| `works_fts` | title, author, tags（FTS5 虚表） | 同左 | 建表参数多 `contentless_delete=1`（见「FTS 切分方式」） |
+
+`chapters.index` 与 9.2 字面一致：`index` 是 SQLite 关键字但可直接作列名，drift 生成
+带引号的 `"index"`，`ORDER BY index` 正常。
+
 ## 迁移策略
 
 - `schemaVersion` 单调递增，当前 `currentSchemaVersion = 1`；
-- `onUpgrade` **只做加法**（加表、加可空列），按 `if (from < N)` 分段；
-  破坏性变更必须先改 `SPEC.md`，并在迁移里「备份 → 转换 → 校验行数」；
+- `onUpgrade` **只做加法**（加表、加可空列），按 `if (from < N)` 分段，每段一个具名函数
+  （v2 是 `migrateV1ToV2`，空实现）；破坏性变更必须先改 `SPEC.md`，并在迁移里
+  「备份 → 转换 → 校验行数」；
 - v2 分支已存在且为空——升级路径本身有测试覆盖：用 `schemaVersionOverride: 2`
   打开同一个文件库，断言 `favorites` / `progress` 行数与内容不变；
 - `upgradeHook` 是给测试注入的钩子（断言 `from` / `to`、在升级后做事），生产不传；
@@ -119,16 +142,22 @@ bigram 切分（直接复用 `park_media`）：
 
 ## 依赖说明
 
-| 依赖 | 用途 |
-|---|---|
-| `drift` | 表定义、查询构造、事务、迁移 |
-| `sqlite3` | 执行器（测试用 `NativeDatabase.memory()`） |
-| `park_media` | `bigrams()` / `ftsQuery()`：FTS 切分与查询串，**不重新实现** |
-| `park_runtime` | `HostPreferencePersistence` 接口（`DriftHostPreferencePersistence` 实现它） |
-| `drift_dev` + `build_runner`（dev） | 生成 `lib/src/db.g.dart` |
+`SPEC.md` 1.1 已定 drift，其余都是它的必要配套。版本是本机 `pubspec.lock` 的实际解
+（`dart pub get` 于 Dart 3.14.3）；约束写的是下限，不是钉死版本。
 
-没有引入 drift 的 FTS 扩展/`.drift` 文件：`works_fts` 用一条 `customStatement` 就够了，
-少一层构建期依赖。`analysis_options.yaml` 已排除 `*.g.dart`，生成代码不手改。
+| 依赖 | 实际解 | 为什么加 | 替代方案（未采用的原因） |
+|---|---|---|---|
+| `drift` | 2.31.0 | 1.1 定版；类型安全查询 + 事务 + `MigrationStrategy`，表定义与迁移都在 Dart 里 | 裸 `sqflite`：无编译期列名检查、迁移靠手写字符串；`sqlite3` 裸用：DAO 全手写 SQL，9.3 的迁移校验难保证 |
+| `sqlite3` | 2.9.4 | `NativeDatabase` 的执行器；测试用 `NativeDatabase.memory()`、生产用 `NativeDatabase(File)` | 不显式声明也能编译（drift 传递依赖），但版本会随 drift 漂移；显式写便于在 App 层对齐 |
+| `drift_dev`（dev） | 2.31.0 | 生成 `db.g.dart`（表、Companion、查询 API） | 手写 Companion/查询层：与 9.2 的 9 张表量级不成比例 |
+| `build_runner`（dev） | 2.15.1 | 跑 `drift_dev` 的生成步骤 | 无（drift 官方唯一的代码生成入口） |
+| `test`（dev） | 1.31.1 | 单测；全部用内存库，不落盘 | 无 |
+| `park_media`（path） | 本仓 | `bigrams()` / `ftsQuery()`：FTS 写入与查询的**同一套**切分（16 章） | 在 `park_data` 里再写一份：两份切分迟早不一致，中文就搜不到了 |
+| `park_runtime`（path） | 本仓 | `HostPreferencePersistence` 接口；7.2 的「当前域」落盘要实现它 | 在 `park_data` 里自造一个同名接口：`HostRotator` 认不了，接不上 |
+
+**没有**引入的：`sqlite3_flutter_libs`（那是 App 层打包原生库的事，纯 Dart 包不需要）、
+drift 的 FTS 扩展 / `.drift` 文件（`works_fts` 一条 `customStatement` 就够，少一层
+构建期依赖；见下节）。`analysis_options.yaml` 已排除 `*.g.dart`，生成代码不手改。
 
 ## 测试
 
