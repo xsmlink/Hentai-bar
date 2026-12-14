@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:park_app/app/park_app.dart';
-import 'package:park_app/app/providers.dart';
-import 'package:park_app/app/routes.dart';
 import 'package:park_app/ui/pages/reader_comic_page.dart';
 import 'package:park_app/ui/pages/reader_novel_page.dart';
 
