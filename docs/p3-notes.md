@@ -253,6 +253,26 @@ CI 的「依赖与静态检查」在跑测试**之前**先 `flutter analyze`，�
 
 全套 **157 条**通过。
 
+
+## 3.9 P3-j：订阅追更（2026-12-15）
+
+对应 Hentai-Park「收藏 → 更新」。
+
+| 件 | 作用 |
+|---|---|
+| `domain/models/subscription.dart` | 关注的某部作品 + 上次章节数 + 最新章标题 + `hasUpdate`；自带 JSON 往返 |
+| `SubscriptionsRepository` | 只负责存/取/标记检查结果，不做联网（联网检查在上层） |
+| `DriftSubscriptionsRepository` | 整体存 `kv(ns='app.subs', key='list')` 的 JSON 数组；不改表结构、不影响备份格式 |
+| `SubscriptionsController.checkUpdates()` | 逐个用 `ContentSession` 拉详情比对章节数；**单源失败只跳过该条** |
+| 书架第四页「订阅」 | 有新章的置顶并标「有新章 · 第 N 话」，可「检查更新」、可取消订阅 |
+| 详情页 | AppBar 订阅开关（状态与回调由路由注入） |
+
+**测试**：4 条页面用例（空态、有新章标记、取消订阅、检查更新后标记）。
+全套 **164 条**通过。
+
+**过程中被测试抓到的真 bug**：我加第四页时把「订阅」页插到了 Tab 与内容顺序不一致的位置，
+「最近阅读」点开看到的是订阅页——`shelf_page_test` 立刻红了，按 Tab 顺序修正后通过。
+
 ## 4. 待确认清单（P3）
 
 | # | 位置 | 默认值 | 理由 |
