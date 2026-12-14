@@ -54,6 +54,28 @@ class FakeLibraryRepository implements LibraryRepository {
   }
 
   @override
+  Future<List<String>> groups() async {
+    await _wait(latency);
+    final List<String> out = <String>[];
+    for (final LibraryEntry entry in _entries) {
+      final String? g = entry.groupId;
+      if (g != null && g.isNotEmpty && !out.contains(g)) out.add(g);
+    }
+    return out;
+  }
+
+  @override
+  Future<void> setGroup(LibraryKey key, String? groupId) async {
+    await _wait(latency);
+    final int index = _entries.indexWhere((LibraryEntry e) => e.key == key);
+    if (index < 0) throw StateError('作品不在书架上：${key.workId}');
+    _entries[index] = _entries[index].copyWith(
+      groupId: groupId,
+      clearGroup: groupId == null || groupId.isEmpty,
+    );
+  }
+
+  @override
   Future<void> setFavorite(LibraryKey key, {required bool favorite}) async {
     await _wait(latency);
     final int index = _entries.indexWhere((LibraryEntry e) => e.key == key);

@@ -47,6 +47,21 @@ final FutureProvider<List<LibraryEntry>> recentProvider =
   (Ref ref) => ref.watch(libraryRepositoryProvider).recent(),
 );
 
+/// 收藏分组（去重列表）。
+final FutureProvider<List<String>> groupsProvider =
+    FutureProvider<List<String>>((Ref ref) => ref.watch(libraryRepositoryProvider).groups());
+
+/// 当前选中的分组过滤（null = 全部）。
+final StateProvider<String?> shelfGroupFilterProvider =
+    StateProvider<String?>((Ref ref) => null);
+
+/// 把一条收藏移入分组（null = 默认分组）。
+Future<void> moveToGroup(WidgetRef ref, LibraryEntry entry, String? groupId) async {
+  await ref.read(libraryRepositoryProvider).setGroup(entry.key, groupId);
+  ref.invalidate(favoritesProvider);
+  ref.invalidate(groupsProvider);
+}
+
 final StateProvider<ShelfLayout> shelfLayoutProvider =
     StateProvider<ShelfLayout>((Ref ref) => ShelfLayout.grid);
 

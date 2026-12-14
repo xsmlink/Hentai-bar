@@ -31,6 +31,7 @@ class DriftLibraryRepository implements LibraryRepository {
           entry.work,
           favorite: true,
           record: records[_recordKey(entry.work.sourceId, entry.work.remoteId)],
+          groupId: entry.favorite.groupId,
         ),
     ];
   }
@@ -83,6 +84,7 @@ class DriftLibraryRepository implements LibraryRepository {
     WorkRow row, {
     required bool favorite,
     ReadingRecord? record,
+    String? groupId,
   }) {
     return LibraryEntry(
       sourceId: row.sourceId,
@@ -90,7 +92,29 @@ class DriftLibraryRepository implements LibraryRepository {
       favorite: favorite,
       lastReadAt: record?.updatedAt,
       progressLabel: record?.chapterTitle,
+      groupId: groupId,
     );
+  }
+
+  @override
+  Future<List<String>> groups() async {
+    final List<FavoriteEntry> favorites = await _dao.listFavorites();
+    final List<String> out = <String>[];
+    for (final FavoriteEntry entry in favorites) {
+      final String? g = entry.favorite.groupId;
+      if (g != null && g.isNotEmpty && !out.contains(g)) out.add(g);
+    }
+    return out;
+  }
+
+  @override
+  Future<void> setGroup(LibraryKey key, String? groupId) async {
+    final WorkRow? row = await _dao.getWorkByRemote(key.sourceId, key.workId);
+    if (row == null) {
+      throw StateError('作品不在库里：${key.sourceId}/${key.workId}');
+    }
+    // 复用 favorite 的 upsert：只改分组，created_at 会被刷新（可接受，排序不依赖它）
+    await _dao.favorite(row.id, groupId: (groupId == null || groupId.isEmpty) ? null : groupId);
   }
 
   Future<Map<String, ReadingRecord>> _recordIndex() async {

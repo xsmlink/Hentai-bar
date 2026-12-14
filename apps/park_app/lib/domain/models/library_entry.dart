@@ -11,6 +11,7 @@ class LibraryEntry {
     this.favorite = false,
     this.lastReadAt,
     this.progressLabel,
+    this.groupId,
   });
 
   /// 所属源 id（manifest.id）。
@@ -24,12 +25,17 @@ class LibraryEntry {
   /// 进度的人话描述（「第 12 话 / 共 40 话」）。
   final String? progressLabel;
 
+  /// 收藏分组（空 = 默认分组）。
+  final String? groupId;
+
   LibraryEntry copyWith({
     String? sourceId,
     Work? work,
     bool? favorite,
     DateTime? lastReadAt,
     String? progressLabel,
+    String? groupId,
+    bool clearGroup = false,
   }) {
     return LibraryEntry(
       sourceId: sourceId ?? this.sourceId,
@@ -37,6 +43,7 @@ class LibraryEntry {
       favorite: favorite ?? this.favorite,
       lastReadAt: lastReadAt ?? this.lastReadAt,
       progressLabel: progressLabel ?? this.progressLabel,
+      groupId: clearGroup ? null : (groupId ?? this.groupId),
     );
   }
 

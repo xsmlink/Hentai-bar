@@ -31,6 +31,12 @@ class _BrokenLibraryRepository implements LibraryRepository {
   @override
   Future<void> setFavorite(LibraryKey key, {required bool favorite}) async =>
       _fail();
+
+  @override
+  Future<List<String>> groups() async => <String>[];
+
+  @override
+  Future<void> setGroup(LibraryKey key, String? groupId) async => _fail();
 }
 
 void main() {

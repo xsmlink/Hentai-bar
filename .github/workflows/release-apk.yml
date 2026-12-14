@@ -41,12 +41,26 @@ jobs:
         with:
           name: park-app-release
           path: apps/park_app/build/app/outputs/flutter-apk/app-release.apk
-      # 打 tag 触发时，把 APK 挂到同名 Release（右侧「发布版」可见）
+      # 打 tag 触发时，把 APK 挂到同名 Release（右侧「发布版」可见）。
+      # 注意：发布脚本可能已经先建了同名 Release 并传过 APK，这里必须「已存在就跳过」，
+      # 否则重复上传同名 asset 会让这次运行标红（曾因此给作者发失败邮件）。
       - name: 发布到 Release
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: apps/park_app/build/app/outputs/flutter-apk/app-release.apk
-          generate_release_notes: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          APK=apps/park_app/build/app/outputs/flutter-apk/app-release.apk
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx 'park-app-release.apk'; then
+              echo "Release $TAG 已有 park-app-release.apk，跳过上传"
+              exit 0
+            fi
+            echo "Release $TAG 已存在，仅补传 APK"
+            gh release upload "$TAG" "$APK" --clobber
+            exit 0
+          fi
+          gh release create "$TAG" "$APK" \
+            --title "$TAG" \
+            --generate-notes

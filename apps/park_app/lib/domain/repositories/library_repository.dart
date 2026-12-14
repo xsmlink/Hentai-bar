@@ -16,4 +16,10 @@ abstract interface class LibraryRepository {
 
   /// 设置收藏状态；幂等。
   Future<void> setFavorite(LibraryKey key, {required bool favorite});
+
+  /// 现有收藏分组（去重、按出现顺序）；空列表表示还没建过分组。
+  Future<List<String>> groups();
+
+  /// 把一条收藏移入分组；[groupId] 为空表示移回默认分组。
+  Future<void> setGroup(LibraryKey key, String? groupId);
 }
