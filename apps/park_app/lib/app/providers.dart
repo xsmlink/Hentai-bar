@@ -1,0 +1,192 @@
+/// 应用装配层（Composition Root + 用例状态）。
+///
+/// 依赖方向：UI → (本文件) → Domain → 实现（`lib/data/fake`）。
+/// 这里只做三件事：把仓库注入进来、把异步状态暴露给 UI、把「用户动作」
+/// 翻译成若干仓库调用。UI 不直接 import `lib/data/**`。
+library;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/fake/fake_repositories.dart';
+import '../domain/models/app_settings.dart';
+import '../domain/models/download_task.dart';
+import '../domain/models/library_entry.dart';
+import '../domain/models/reading_progress.dart';
+import '../domain/models/view_options.dart';
+import '../domain/repositories/downloads_repository.dart';
+import '../domain/repositories/library_repository.dart';
+import '../domain/repositories/progress_repository.dart';
+import '../domain/repositories/settings_repository.dart';
+
+// ---------------------------------------------------------------- 仓库注入
+final Provider<LibraryRepository> libraryRepositoryProvider =
+    Provider<LibraryRepository>((Ref ref) => FakeLibraryRepository());
+final Provider<ProgressRepository> progressRepositoryProvider =
+    Provider<ProgressRepository>((Ref ref) => FakeProgressRepository());
+final Provider<DownloadsRepository> downloadsRepositoryProvider =
+    Provider<DownloadsRepository>((Ref ref) => FakeDownloadsRepository());
+final Provider<SettingsRepository> settingsRepositoryProvider =
+    Provider<SettingsRepository>((Ref ref) => FakeSettingsRepository());
+
+// ---------------------------------------------------------------- 书架
+final FutureProvider<List<LibraryEntry>> favoritesProvider =
+    FutureProvider<List<LibraryEntry>>(
+  (Ref ref) => ref.watch(libraryRepositoryProvider).favorites(),
+);
+
+final FutureProvider<List<LibraryEntry>> recentProvider =
+    FutureProvider<List<LibraryEntry>>(
+  (Ref ref) => ref.watch(libraryRepositoryProvider).recent(),
+);
+
+final StateProvider<ShelfLayout> shelfLayoutProvider =
+    StateProvider<ShelfLayout>((Ref ref) => ShelfLayout.grid);
+
+/// 切换收藏。失败时抛出，由 UI 转成人话。
+Future<void> toggleFavorite(WidgetRef ref, LibraryEntry entry) async {
+  await ref
+      .read(libraryRepositoryProvider)
+      .setFavorite(entry.key, favorite: !entry.favorite);
+  ref.invalidate(favoritesProvider);
+  ref.invalidate(recentProvider);
+}
+
+// ---------------------------------------------------------------- 历史
+final AsyncNotifierProvider<HistoryController, List<ReadingProgress>>
+    historyProvider =
+    AsyncNotifierProvider<HistoryController, List<ReadingProgress>>(
+  HistoryController.new,
+);
+
+class HistoryController extends AsyncNotifier<List<ReadingProgress>> {
+  @override
+  Future<List<ReadingProgress>> build() =>
+      ref.watch(progressRepositoryProvider).history();
+
+  Future<void> reload() async {
+    state = const AsyncValue<List<ReadingProgress>>.loading();
+    state = await AsyncValue.guard(
+      () => ref.read(progressRepositoryProvider).history(),
+    );
+  }
+
+  /// 清空历史（二次确认由 UI 负责）。
+  Future<void> clear() async {
+    await ref.read(progressRepositoryProvider).clearHistory();
+    state = const AsyncValue<List<ReadingProgress>>.data(
+      <ReadingProgress>[],
+    );
+  }
+}
+
+// ---------------------------------------------------------------- 下载
+final AsyncNotifierProvider<DownloadsController, List<DownloadTask>>
+    downloadsProvider =
+    AsyncNotifierProvider<DownloadsController, List<DownloadTask>>(
+  DownloadsController.new,
+);
+
+class DownloadsController extends AsyncNotifier<List<DownloadTask>> {
+  @override
+  Future<List<DownloadTask>> build() =>
+      ref.watch(downloadsRepositoryProvider).load();
+
+  Future<void> _reload() async {
+    state = await AsyncValue.guard(
+      () => ref.read(downloadsRepositoryProvider).load(),
+    );
+  }
+
+  /// 从最近阅读里取第一部作品，发起一次下载（P3 用假仓库驱动状态）。
+  Future<void> startFromRecent() async {
+    final DownloadsRepository repo = ref.read(downloadsRepositoryProvider);
+    final List<LibraryEntry> recent =
+        await ref.read(libraryRepositoryProvider).recent(limit: 1);
+    if (recent.isEmpty) return;
+    final LibraryEntry entry = recent.first;
+    await repo.enqueue(
+      entry,
+      chapterLabel: entry.progressLabel ?? entry.work.latest ?? '第 1 话',
+    );
+    await _reload();
+  }
+
+  Future<void> pause(String taskId) async {
+    await ref.read(downloadsRepositoryProvider).pause(taskId);
+    await _reload();
+  }
+
+  Future<void> resume(String taskId) async {
+    await ref.read(downloadsRepositoryProvider).resume(taskId);
+    await _reload();
+  }
+
+  Future<void> retry(String taskId) async {
+    await ref.read(downloadsRepositoryProvider).retry(taskId);
+    await _reload();
+  }
+
+  Future<void> clearCompleted() async {
+    await ref.read(downloadsRepositoryProvider).clearCompleted();
+    await _reload();
+  }
+
+  Future<void> clearFailed() async {
+    await ref.read(downloadsRepositoryProvider).clearFailed();
+    await _reload();
+  }
+}
+
+// ---------------------------------------------------------------- 设置
+final AsyncNotifierProvider<SettingsController, AppSettings> settingsProvider =
+    AsyncNotifierProvider<SettingsController, AppSettings>(
+  SettingsController.new,
+);
+
+class SettingsController extends AsyncNotifier<AppSettings> {
+  @override
+  Future<AppSettings> build() => ref.watch(settingsRepositoryProvider).load();
+
+  /// 当前值（首帧加载完成前用默认值，避免主题闪烁）。
+  AppSettings get current =>
+      state.valueOrNull ?? const AppSettings();
+
+  /// 改一项设置：先本地生效（即时反馈），再落库；落库失败回滚。
+  ///
+  /// 名字避开 `AsyncNotifier.update`（Riverpod 自带的同名方法）。
+  Future<void> apply(
+    AppSettings Function(AppSettings current) transform,
+  ) async {
+    final AppSettings previous = current;
+    final AppSettings next = transform(previous);
+    if (next == previous) return;
+    state = AsyncValue<AppSettings>.data(next);
+    try {
+      await ref.read(settingsRepositoryProvider).save(next);
+    } catch (_) {
+      state = AsyncValue<AppSettings>.data(previous);
+      rethrow;
+    }
+  }
+
+  Future<DateTime?> lastBackupAt() =>
+      ref.read(settingsRepositoryProvider).lastBackupAt();
+
+  Future<DateTime> createBackup() =>
+      ref.read(settingsRepositoryProvider).createBackup();
+
+  Future<AppSettings> restoreBackup() async {
+    final AppSettings restored =
+        await ref.read(settingsRepositoryProvider).restoreBackup();
+    state = AsyncValue<AppSettings>.data(restored);
+    return restored;
+  }
+
+  Future<int> clearCache() => ref.read(settingsRepositoryProvider).clearCache();
+}
+
+/// 上次备份时间（设置页展示用），可在备份/恢复后 invalidate。
+final FutureProvider<DateTime?> lastBackupAtProvider =
+    FutureProvider<DateTime?>(
+  (Ref ref) => ref.watch(settingsRepositoryProvider).lastBackupAt(),
+);

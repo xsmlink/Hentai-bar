@@ -1,0 +1,112 @@
+# P3 进度：工具链、存储层与 Flutter 壳
+
+> 时间：2026-12-14 ｜ 阶段：**P3 进行中** ｜ 目标（SPEC 0.3）：书架 / 历史 / 下载队列 / 设置页 + Token
+> 前置：`docs/p1-notes.md`、`docs/p2-notes.md`
+
+---
+
+## 1. 工具链（本机 aarch64 / proot 实操记录）
+
+官方 Flutter Linux 发行包**只有 x86_64**，`storage.googleapis.com` 与镜像都没有 arm64 产物
+（`releases_linux.json` 里 arm64 条目为 0）。本机按下面的方式跑起来了，`flutter test` 与
+`flutter build apk` 都用这条路：
+
+| 步骤 | 命令 / 说明 |
+|---|---|
+| 1 | 下载官方 `flutter_linux_3.50.3-stable.tar.xz`（1.52 GB），解包到 `/opt/flutter` |
+| 2 | 官方包自带的 `bin/cache/dart-sdk` 是 x86_64 → **换成 arm64 Dart 3.14.3**：`mv bin/cache/dart-sdk{,.x64} && ln -s /opt/dart-sdk bin/cache/dart-sdk`（版本号完全一致，工具链自检通过） |
+| 3 | 删掉 x64 的 `flutter_tools.snapshot` 与 `.stamp`，`flutter` 首次运行会用 arm64 Dart 重新编译工具（约 40 s） |
+| 4 | `flutter config --android-sdk /opt/android-sdk`；`apt install unzip zip xz-utils`（Flutter 解包引擎产物需要 unzip） |
+| 5 | JDK 17：`apt install openjdk-17-jdk-headless`；若 dpkg 报 `man1` 目录缺失，`mkdir -p /usr/share/man/man1 && dpkg --configure -a` 后重装 |
+| 6 | Android SDK：cmdline-tools 11076708 + `platform-tools` `platforms;android-36` `build-tools;36.0.0`（Flutter 3.50.3 要求 SDK 36） |
+| 7 | 环境写进 `~/.bashrc`：`JAVA_HOME`、`ANDROID_HOME`、`ANDROID_SDK_ROOT`、`PUB_HOSTED_URL`、`FLUTTER_STORAGE_BASE_URL`、`PATH` |
+
+产物：`/opt/flutter`（3.50.3 / Dart 3.14.3）、`/opt/android-sdk`（SDK 36 + build-tools 36 + platform-tools）、
+`/opt/dart-sdk`（arm64，Flutter 与独立 Dart 共用同一份 3.14.3）。
+
+> 已验证：`flutter --version` ✓、`flutter doctor`（Android toolchain ✓，许可已接受）、
+> `flutter create` ✓、`flutter test` ✓（默认 widget test 全绿）、`flutter build apk --debug` 见 §4。
+> 注意：`platform-tools/adb` 是 x86_64 二进制，本机跑不起来（`flutter devices` 会报错）；
+> 只影响「连设备/安装」，不影响构建 APK。
+
+## 2. P3-a 存储层：`packages/park_data`
+
+| 项 | 内容 | 证据 |
+|---|---|---|
+| 表 | 9 张：sources / works / work_alias / chapters / progress / favorites / downloads / history / kv + `works_fts` | `PRAGMA user_version = 1` |
+| 键 | works UK(source_id, remote_id)、chapters UK(work_id, remote_id)、progress/favorites PK(work_id)、kv PK(ns,key) | schema 测试 5 条 |
+| 迁移 | 只做加法；v2 空迁移 + 回读断言（收藏/进度行数不变） | migration 测试 2 条 |
+| DAO | upsert 幂等、章节按 index、进度三选一不截断、收藏/历史/ KV | dao 测试 10 条 |
+| FTS5 | contentless + `contentless_delete=1`；写入/查询复用 `park_media.bigrams/ftsQuery` | fts 测试 9 条（`深空`/`拾荒`/`空拾` 命中） |
+| 备份 | 冻结格式，收藏并集、进度取 `updatedAt` 新者、导出不含 cookie/token/secret | backup 测试 8 条（往返 diff 为空） |
+| 偏好落盘 | `DriftHostPreferencePersistence` 接 `park_runtime.HostPreferencePersistence` | host_preference 测试 5 条 |
+
+`dart test` **39 条全绿**；五包合计 **280 条**（60 + 97 + 45 + 39 + 39）。
+
+## 3. P3-b Flutter 壳：Token + 四页
+
+| 项 | 内容 | 证据 |
+|---|---|---|
+| Token | `lib/ui/tokens/` 9 个文件：间距 4–32、圆角 12/10/8/16、字号 11–30、行高 1.5 / 阅读器 1.7–1.9、层级、动效 220 ms + 180 ms/8 dp、6 套强调色 | 十六进制色值只在 `color_tokens.dart` |
+| 主题 | 深色默认，`ColorScheme.fromSeed`，靛青/黛青/苔绿/绛紫/琥珀/石墨 | `theme_test.dart`：切强调色 → `primary` 变化 |
+| 路由 | `/shelf` `/history` `/downloads` `/settings` + `/settings/<slug>` 深链 | `routes_test.dart` |
+| 四页 | 书架（收藏/最近两个 Tab、网格↔列表、空态「去装源」）、历史（倒序 + 清空二次确认）、下载（三段 + 暂停/重试/清理）、设置（外观/阅读/网络/存储/备份/关于，全部写 `SettingsRepository`） | 4 个 page widget 测试 |
+| 分层 | `domain/` 只有接口与实体（复用 `park_protocol`），`data/fake/` 内存实现；UI 不 import drift/http | 依赖方向 grep 测试 |
+
+`flutter analyze` **0 issue**，`flutter test` **36 passed**。
+
+> Flutter 3.50.3 已把 Material 组件包改名为 `package:material_ui/material_ui.dart`
+> （模板自带该依赖），壳内统一用这个 import。
+
+## 3.1 APK（本机能出什么）
+
+本机是 aarch64，而 Android 工具链的关键二进制全是 x86_64：
+
+| 二进制 | 处理 | 结果 |
+|---|---|---|
+| `aapt2` | 解出 x86_64 版本 + `qemu-x86_64-static` + x86_64 glibc 前缀（`/opt/x86_64-root`），Gradle 里 `android.aapt2FromMavenOverride` 指向包装脚本 | ✅ 资源编译通过 |
+| NDK `llvm-strip` | 换成 `aarch64-linux-gnu-strip` 包装 | ✅（否则 debug APK 会到 1.4 GB） |
+| `gen_snapshot`（AOT） | x86_64 二进制走 qemu → **SIGSEGV（-11）**，换 `QEMU_CPU=max` 仍崩 | ❌ release/profile 不可行 |
+
+因此本机产出的是 **debug 引擎 + strip + 重签**的 arm64 APK：
+
+```bash
+bash tools/build_apk.sh                       # 约 40 s，产出 42 MB APK
+# 已复制到手机：/sdcard/Download/DSH-Go/park_app-arm64-debug.apk（42 MB，debug 证书签名）
+```
+
+真正的 release 包用 `.github/workflows/release-apk.yml`（GitHub x86_64 runner，`workflow_dispatch` 或打 tag 触发）。
+本机 `adb` 也是 x86_64，装不了也连不上设备：安装请用手机文件管理器点开 APK。
+
+## 4. 待确认清单（P3）
+
+| # | 位置 | 默认值 | 理由 |
+|---|---|---|---|
+| Q1 | Flutter 官方 arm64 缺失 | 用 arm64 Dart 替换 `bin/cache/dart-sdk` | 版本号与官方包完全一致；否则只能跑 x86 模拟器 |
+| Q2 | `works.tags` 列 | 新增可空 JSON 列 | 9.2 DDL 没有该列，但 9.1 要求 FTS 索引 tags；属 9.3 允许的加法 |
+| Q3 | FTS `contentless_delete=1` | 开启 | 无此选项 contentless 表不能按 rowid 覆盖，重索引清不掉旧标题 |
+| Q4 | `history` 主键 | `work_id` PK + `idx(last_at)` | 9.1 未声明键，记录历史需幂等 |
+| Q5 | 备份 `settings` 合并 | 本地优先、只补缺 | 9.3 未定义冲突策略 |
+| Q6 | adb 不可用 | 只做构建产物，不做设备安装 | platform-tools 无 arm64 linux 二进制 |
+| Q7 | release AOT | 本机出 debug+strip 重签包，release 交给 CI | gen_snapshot x64 在 qemu 下 SIGSEGV |
+| Q8 | CI 扫描范围 | 排除 `apps/*/android|ios|web|...`、`*.iml`、`gradlew`、`apps/*/analysis_options.yaml` | flutter create 脚手架的命名空间 URL 与 gradle 地址不属于「壳代码」 |
+
+## 5. 复现
+
+```bash
+export PATH="/opt/flutter/bin:$PATH"
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-arm64
+export ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk
+export PUB_HOSTED_URL=https://pub.flutter-io.cn FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn
+
+cd /root/workspace/repo/apps/park_app
+flutter analyze && flutter test
+flutter build apk --debug       # 首次会下载 Gradle 依赖（约 1.7 GB 缓存）
+```
+
+## 6. 下一步
+
+1. 读完 `ui-dev` 的四页与 Token，接 `park_data` 的真仓库（替换 fake）。
+2. 媒体管线：图片解码/分页/漫画纵向阅读器、小说排版阅读器、video_player 抽象（P3 后半）。
+3. 下载队列 + CBZ 导出（复用 `park_media.cbzFileName` 与 `park_data.downloads`）。
+4. 出可安装 APK 放到 `/sdcard/Download/DSH-Go/`（本机 adb 不可用，需手动安装）。

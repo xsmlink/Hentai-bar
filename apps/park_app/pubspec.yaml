@@ -1,0 +1,26 @@
+name: park_app
+description: "Park 阅读器 Flutter 壳（P3：视觉 Token / 路由骨架 / 书架 / 历史 / 下载 / 设置）。"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # SPEC 1.1 定版：Riverpod 2.x
+  flutter_riverpod: ^2.6.1
+  # Flutter 3.50 起官方 Material 实现独立成包（flutter/material.dart 已弃用）
+  material_ui: ^1.13.0
+  # 协议实体（Work / Chapter / MediaKind）直接复用，不重造
+  park_protocol:
+    path: ../../packages/park_protocol
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

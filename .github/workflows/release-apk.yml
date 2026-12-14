@@ -1,0 +1,37 @@
+# 在 x86_64 runner 上出 release APK（本机 aarch64 上 gen_snapshot 走 qemu 会 SIGSEGV，
+# 详见 docs/p3-notes.md）。工作流只做构建，不发布、不上架。
+name: release-apk
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+      - name: 依赖与静态检查
+        run: |
+          cd apps/park_app
+          flutter pub get
+          flutter analyze
+          flutter test
+      - name: 构建 release APK
+        run: |
+          cd apps/park_app
+          flutter build apk --release --target-platform android-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: park-app-release
+          path: apps/park_app/build/app/outputs/flutter-apk/app-release.apk

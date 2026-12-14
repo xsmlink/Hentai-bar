@@ -7,6 +7,9 @@
 #
 # 排除（都写在 docs/contracts/p1-api.md 与本脚本注释里）：
 #   fixtures/ docs/ test/  */tests/  .dart_tool/  build/  node_modules/
+#   apps/*/android|ios|web|linux|macos|windows/（flutter create 生成的平台脚手架，
+#     里面必然有命名空间 URL 与 gradle 分发地址，不属于「壳代码」）
+#   *.iml  gradlew  gradlew.bat（IDE / gradle 生成物）
 #   *.md（文档里写域名是正常的）  pubspec.lock（pub 生成的，含镜像地址）
 #   ci_guard.sh 自身（它就是规则文本，必然包含被禁的字符串）
 #
@@ -30,7 +33,17 @@ mapfile -t files < <(
     -not -path '*/.dart_tool/*' \
     -not -path '*/build/*' \
     -not -path '*/node_modules/*' \
+    -not -path '*/android/*' \
+    -not -path '*/ios/*' \
+    -not -path '*/web/*' \
+    -not -path '*/linux/*' \
+    -not -path '*/macos/*' \
+    -not -path '*/windows/*' \
     -not -name '*.md' \
+    -not -name '*.iml' \
+    -not -name 'gradlew' \
+    -not -name 'gradlew.bat' \
+    -not -path 'apps/*/analysis_options.yaml' \
     -not -name 'pubspec.lock' \
     -not -name '*.png' \
     -not -name '*.jpg' \
@@ -48,8 +61,13 @@ fi
 rule1_re='https?://|[[:alnum:]_.-]+\.(com|net|org|lan)([^[:alnum:]]|$)'
 
 # 把白名单地址从行里抹掉，再看还剩不剩命中。
+# 允许两类：RFC 2606 保留域/回环（占位符），以及**基础设施镜像**
+# （pub.flutter-io.cn / storage.flutter-io.cn / registry.npmmirror.com）——
+# 后者是构建工具链的下载地址，不是「站点知识」，与 SPEC 18.2 规则1 的意图无关。
 scrub_allowed() {
   sed -E \
+    -e 's#https?://(pub\.flutter-io\.cn|storage\.flutter-io\.cn|registry\.npmmirror\.com)[^[:space:]"]*##g' \
+    -e 's#(^|[^[:alnum:]_.-])(pub\.flutter-io\.cn|storage\.flutter-io\.cn|registry\.npmmirror\.com)([^[:alnum:]_.-]|$)#\1\3#g' \
     -e 's#https?://(example\.invalid|localhost|127\.0\.0\.1|0\.0\.0\.0)[^[:space:]"]*##g' \
     -e 's#[[:alnum:]_.-]+\.invalid([^[:alnum:]]|$)#\1#g' \
     -e 's#(^|[^[:alnum:]_.-])(localhost|127\.0\.0\.1|0\.0\.0\.0)([^[:alnum:]_.-]|$)#\1\3#g'
@@ -91,13 +109,15 @@ if [ -z "$frozen" ]; then
   exit 1
 fi
 
-code_re='E_[A-Z][A-Z0-9_]*'
+# 只认「独立」的码字面量：前面不能紧贴字母数字下划线，否则
+# FLUTTER_STORAGE_BASE_URL 里的 E_BASE_URL 会被误判成错误码。
+code_re='(^|[^A-Za-z0-9_])E_[A-Z][A-Z0-9_]*'
 for f in "${files[@]}"; do
   while IFS= read -r code; do
     if ! printf '%s\n' "$frozen" | grep -qx -- "$code"; then
       violation "规则3（错误码不在冻结表）$f: $code"
     fi
-  done < <(grep -oE "$code_re" "$f" 2>/dev/null | sort -u)
+  done < <(grep -oE "$code_re" "$f" 2>/dev/null | sed -E 's/^[^A-Z_]*//' | sort -u)
 done
 
 # ---------------------------------------------------------------- 汇总

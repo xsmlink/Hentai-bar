@@ -1,13 +1,17 @@
-# apps/park_app（Flutter 壳 · P3 起）
+# park_app
 
-P1/P2 不依赖这个目录：协议、运行时、fixture 与工具链都在纯 Dart 包里跑通。
-Android WebView 实例池、drift 表与 10 个页面属于 P3（`SPEC.md` 0.3），届时按
-`bootstrap.sh` 安装 Flutter 3.50.3 后在这里 `flutter create .` 建立工程。
+A new Flutter project.
 
-约束（`SPEC.md` 第 3 章与 18.2 节）：
+## Getting Started
 
-- 依赖方向 UI → Domain → Runtime → Storage，单向；
-- 壳里不得出现任何站点名、域名、HTML 选择器（CI 规则 1、2 会拦）；
-- 运行时后端只通过 `packages/park_runtime` 的 `EngineFactory` 接入：
-  Android 用 WebView 池，桌面/CI 用 `NodeEngineFactory`（`harness/engine.js`），
-  两者共用同一份 NDJSON 与桥契约（`docs/contracts/p1-api.md` 第 3 节）。
+This project is a starting point for a Flutter application.
+
+A few resources to get you started if this is your first Flutter project:
+
+- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
+- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
+- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+
+For help getting started with Flutter development, view the
+[online documentation](https://docs.flutter.dev/), which offers tutorials,
+samples, guidance on mobile development, and a full API reference.
