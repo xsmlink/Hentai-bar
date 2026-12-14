@@ -3,7 +3,7 @@
 > 一个壳，多种源，三类媒体（漫画 / 小说 / 视频）。
 > 协议、运行时、数据模型、媒体管线、分发与验收门的完整定版；自包含，交给任意 AI 即可开工。
 
-**状态**：定稿 v1.1 交付版 · 2026-12-14 ｜ **适用实现**：Flutter 3 / Dart 3，Android 优先 ｜ **协议**：源插件协议 v1（冻结）
+**状态**：定稿 v1.1 交付版 · 2026-12-14 ｜ **实现进度**：P1 / P2 完成（协议 + 运行时 + 媒体纯函数 + mock 源 + 工具链，241 条用例全绿） ｜ **适用实现**：Flutter 3 / Dart 3，Android 优先 ｜ **协议**：源插件协议 v1（冻结）
 
 ---
 
@@ -11,9 +11,27 @@
 
 一份**可执行的架构规格**，不是论文。它把「壳 + 源插件」这类应用的每个接口、每个数值、每条纪律写死，让接手的人（或 AI）不需要再做设计决策，只需要照着实现并按表验收。
 
-- `SPEC.md` — 全文（Markdown，AI 直接可读，可 diff）
-- `docs/spec-final.pdf` — 同一份内容的 PDF（33 页，带书签目录，**只发这一份就能开工**）
+- `docs/spec/SPEC.md` — 全文（Markdown，AI 直接可读，可 diff）
+- `docs/spec/spec-final.pdf` — 同一份内容的 PDF（33 页，带书签目录，**只发这一份就能开工**）
 - `docs/handoff-prompt.md` — 给接手 AI 的首条消息，复制即用
+
+## 仓库结构（P1 起）
+
+| 目录 | 内容 |
+|---|---|
+| `docs/spec/` | 架构规格（`SPEC.md` + `spec-final.pdf`），实现与验收的唯一依据 |
+| `docs/contracts/p1-api.md` | P1 跨目录冻结接口：插件 JS 契约、引擎传输、mock-server、Dart API |
+| `packages/park_protocol/` | 协议模型与校验：manifest、四方法 Schema、错误码、限额（零依赖） |
+| `packages/park_runtime/` | 引擎抽象与实例池、熔断、桥白名单、限速重试、域名切换、`RuntimeHost` |
+| `packages/park_media/` | 媒体纯函数：bigram 分词、裁白边、小说分页、CBZ 命名与缓存路径 |
+| `fixtures/mock-server/` | 本地假数据服务（三媒体 + 四条故障注入），只跑本地，不联网 |
+| `fixtures/plugins/` | 四个真 JS 演示插件（comic / novel / video / multi） |
+| `harness/` | Node 引擎壳：桌面与 CI 用的运行时后端，传输协议与 Android WebView 池一致 |
+| `tools/srcli/` | 插件工具链：`new` / `lint` / `pack` / `smoke` |
+| `apps/park_app/` | Flutter 壳（P3 起实现，需 Flutter SDK） |
+| `.github/workflows/ci.yml` | 三条门禁规则 + 全量测试 |
+
+实现进度与待确认清单见 `docs/p1-notes.md`（P1）与 `docs/p2-notes.md`（P2）。
 
 ## 这不是什么
 
@@ -23,14 +41,14 @@
 
 ## 快速开始
 
-**只发 `docs/spec-final.pdf` 就够了**，不需要任何附言：
+**只发 `docs/spec/spec-final.pdf` 就够了**，不需要任何附言：
 
 - 第 0.1 节直接写着接手 AI 的任务书（硬性约束 5 条 + 工作方式 5 条）。
 - 第 0.3 节是 P1–P4 四个阶段与完成判据，第 0.4 节是验收三问，第 0.5 节是回报格式。
 - 第 0.6 节规定「没人回复时怎么取默认值」，所以不需要你在旁边答疑。
 - 附录 G 是章 → 文件映射表，照表建文件即可。
 
-会一点流程的 AI 也可以读 `SPEC.md`（同一份内容，便于 diff），效果一致。
+会一点流程的 AI 也可以读 `docs/spec/SPEC.md`（同一份内容，便于 diff），效果一致。
 
 ## 章节地图
 

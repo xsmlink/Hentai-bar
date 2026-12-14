@@ -1,6 +1,6 @@
 # 交接消息（复制给接手 AI）
 
-将本文件与 `SPEC.md`（或 `docs/spec-final.pdf`）一起发给接手 AI。**首条消息**用下面第一段；之后每次只发一句「分阶段命令」。
+将本文件与 `docs/spec/SPEC.md`（或 `docs/spec/spec-final.pdf`）一起发给接手 AI。**首条消息**用下面第一段；之后每次只发一句「分阶段命令」。
 
 ---
 
