@@ -15,6 +15,7 @@ import '../data/catalog/http_catalog_repository.dart';
 import '../data/fake/fake_discovery_repository.dart';
 import '../data/fake/fake_watch_list_repository.dart';
 import '../data/fake/fake_repositories.dart';
+import '../data/fake/fake_subscriptions_repository.dart';
 import '../data/fake/fake_search_repository.dart';
 import '../domain/repositories/catalog_repository.dart';
 import '../domain/repositories/discovery_repository.dart';
@@ -26,6 +27,7 @@ import '../domain/repositories/progress_repository.dart';
 import '../domain/repositories/settings_repository.dart';
 import '../domain/models/source_entry.dart';
 import '../domain/repositories/sources_repository.dart';
+import '../domain/repositories/subscriptions_repository.dart';
 import 'package:park_protocol/park_protocol.dart' show MediaKind;
 
 
@@ -86,3 +88,7 @@ final Provider<String?> scriptsDirProvider = Provider<String?>((Ref ref) => null
 /// 默认空串 = 不联网，直接用打包的离线快照（测试与首装都走这条路），
 /// 不要用「未覆盖就抛异常」的哨兵：任何没覆盖它的测试/预览一进源页就崩。
 final Provider<String> catalogIndexUrlProvider = Provider<String>((Ref ref) => '');
+
+/// 订阅（追更）仓库；drift 版在 main.dart 覆盖。
+final Provider<SubscriptionsRepository> subscriptionsRepositoryProvider =
+    Provider<SubscriptionsRepository>((Ref ref) => FakeSubscriptionsRepository());

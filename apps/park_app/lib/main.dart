@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'app/park_app.dart';
 import 'app/repository_providers.dart';
 import 'data/download/download_transport.dart';
+import 'data/drift/drift_subscriptions_repository.dart';
 import 'data/drift/park_data_repositories.dart';
 
 Future<void> main() async {
@@ -25,6 +26,8 @@ Future<void> main() async {
           downloadsRepositoryProvider.overrideWithValue(data.downloads),
           settingsRepositoryProvider.overrideWithValue(data.settings),
           sourcesRepositoryProvider.overrideWithValue(data.sources),
+          subscriptionsRepositoryProvider
+              .overrideWithValue(DriftSubscriptionsRepository(data.db)),
           persistentStorageProvider.overrideWithValue(true),
         ],
         // 源脚本目录即使回退内存库也要有（否则装源写到临时目录，重启即丢）

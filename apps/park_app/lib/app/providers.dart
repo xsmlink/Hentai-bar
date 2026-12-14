@@ -6,13 +6,16 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:park_protocol/park_protocol.dart';
 
 import '../data/fake/demo_content_session.dart';
 import '../domain/models/content_session.dart';
+import '../domain/models/subscription.dart';
 import '../runtime/routing_content_session.dart';
 import '../runtime/source_diagnostics.dart';
 import '../runtime/webview_source_engine.dart';
 export 'repository_providers.dart';
+import '../domain/repositories/subscriptions_repository.dart';
 import 'repository_providers.dart';
 import '../domain/models/app_settings.dart';
 import '../domain/models/download_task.dart';
@@ -35,6 +38,64 @@ final Provider<ContentSession> contentSessionProvider =
     engineFactory: () => WebViewSourceEngine(diagnostics: ref.read(sourceDiagnosticsProvider)),
   );
 });
+
+// ---------------------------------------------------------------- 订阅（追更）
+/// 订阅列表。检查更新后 invalidate 它。
+final AsyncNotifierProvider<SubscriptionsController, List<Subscription>>
+    subscriptionsProvider =
+    AsyncNotifierProvider<SubscriptionsController, List<Subscription>>(
+  SubscriptionsController.new,
+);
+
+class SubscriptionsController extends AsyncNotifier<List<Subscription>> {
+  @override
+  Future<List<Subscription>> build() =>
+      ref.watch(subscriptionsRepositoryProvider).list();
+
+  Future<void> follow(String sourceId, Work work, {int chapterCount = 0, String? latestTitle}) async {
+    final SubscriptionsRepository repo = ref.read(subscriptionsRepositoryProvider);
+    await repo.follow(Subscription(
+      sourceId: sourceId,
+      work: work,
+      chapterCount: chapterCount,
+      latestTitle: latestTitle ?? work.latest,
+      checkedAt: DateTime.now(),
+    ));
+    ref.invalidateSelf();
+    state = await AsyncValue.guard(repo.list);
+  }
+
+  Future<void> unfollow(String key) async {
+    final SubscriptionsRepository repo = ref.read(subscriptionsRepositoryProvider);
+    await repo.unfollow(key);
+    state = await AsyncValue.guard(repo.list);
+  }
+
+  /// 逐个用内容会话拉详情，对比章节数，标记「有新章」。
+  /// 单个源失败不影响其它订阅（失败只跳过这一条）。
+  Future<int> checkUpdates() async {
+    final ContentSession session = ref.read(contentSessionProvider);
+    final SubscriptionsRepository repo = ref.read(subscriptionsRepositoryProvider);
+    final List<Subscription> subs = state.valueOrNull ?? await repo.list();
+    int updated = 0;
+    for (final Subscription s in subs) {
+      try {
+        final WorkDetail detail = await session.loadDetail(s.sourceId, s.work.id);
+        final int count = detail.chapters.length;
+        await repo.updateCheck(
+          s.key,
+          chapterCount: count,
+          latestTitle: detail.chapters.isEmpty ? null : detail.chapters.last.title,
+        );
+        if (count > s.chapterCount) updated += 1;
+      } catch (_) {
+        // 单源失败跳过；诊断里已有记录
+      }
+    }
+    state = await AsyncValue.guard(repo.list);
+    return updated;
+  }
+}
 
 // ---------------------------------------------------------------- 书架
 final FutureProvider<List<LibraryEntry>> favoritesProvider =

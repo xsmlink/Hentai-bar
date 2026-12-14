@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:park_app/data/fake/fake_repositories.dart';
 import 'package:park_app/domain/models/failure_copy.dart';
 import 'package:park_app/app/routes.dart';
@@ -18,7 +19,7 @@ void main() {
     expect(find.text('深空拾荒者'), findsOneWidget);
     expect(find.text('雾港夜行'), findsOneWidget);
 
-    await tester.tap(find.text('最近阅读'));
+    await tester.tap(find.widgetWithText(Tab, '最近阅读'));
     await tester.pumpAndSettle();
 
     expect(find.text('山与海之间'), findsOneWidget);

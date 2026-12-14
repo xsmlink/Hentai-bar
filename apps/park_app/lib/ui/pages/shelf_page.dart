@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../app/routes.dart';
+import '../../domain/models/subscription.dart';
 import 'history_page.dart';
+import 'subscriptions_page.dart';
 import '../../domain/models/failure_copy.dart';
 import '../../domain/models/library_entry.dart';
 import '../../domain/models/view_options.dart';
@@ -22,7 +24,7 @@ class ShelfPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ShelfLayout layout = ref.watch(shelfLayoutProvider);
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('书架'),
@@ -37,6 +39,7 @@ class ShelfPage extends ConsumerWidget {
           bottom: const TabBar(
             tabs: <Widget>[
               Tab(text: '收藏'),
+              Tab(text: '订阅'),
               Tab(text: '最近阅读'),
               Tab(text: '历史'),
             ],
@@ -55,6 +58,10 @@ class ShelfPage extends ConsumerWidget {
                 ref.invalidate(favoritesProvider);
                 ref.invalidate(groupsProvider);
               },
+            ),
+            SubscriptionsPage(
+              onOpenWork: (Subscription s) =>
+                  Navigator.of(context).pushNamed(ParkRoutes.work(s.sourceId, s.work.id)),
             ),
             _ShelfTab(
               asyncEntries: ref.watch(recentProvider),

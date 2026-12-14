@@ -20,6 +20,8 @@ class WorkDetailPage extends StatefulWidget {
     this.favorite = false,
     this.onToggleFavorite,
     this.onOpenGallery,
+    this.subscribed = false,
+    this.onToggleSubscribe,
     this.lastChapterId,
   });
 
@@ -36,6 +38,10 @@ class WorkDetailPage extends StatefulWidget {
 
   /// 漫画类作品额外给一个「看图模式」入口（横向逐张）；由外部决定怎么打开。
   final ValueChanged<Chapter>? onOpenGallery;
+
+  /// 是否已订阅（追更）；由路由层查订阅仓库后传入。
+  final bool subscribed;
+  final ValueChanged<bool>? onToggleSubscribe;
 
   /// 上次读到的章节 id（续读入口）。
   final String? lastChapterId;
@@ -99,6 +105,14 @@ class _WorkDetailPageState extends State<WorkDetailPage> {
         leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: widget.onBack),
         title: const Text('详情'),
         actions: <Widget>[
+          IconButton(
+            key: const ValueKey<String>('detail-subscribe'),
+            tooltip: widget.subscribed ? '取消订阅' : '订阅追更',
+            icon: Icon(widget.subscribed
+                ? Icons.notifications_active
+                : Icons.notifications_none),
+            onPressed: () => widget.onToggleSubscribe?.call(!widget.subscribed),
+          ),
           IconButton(
             tooltip: widget.favorite ? '取消收藏' : '收藏',
             icon: Icon(widget.favorite ? Icons.favorite : Icons.favorite_border),
