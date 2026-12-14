@@ -16,6 +16,19 @@ dependencies:
   # 协议实体（Work / Chapter / MediaKind）直接复用，不重造
   park_protocol:
     path: ../../packages/park_protocol
+  # 存储层（drift 表 / DAO / 备份 / 当前域落盘，见 packages/park_data/README.md）
+  park_data:
+    path: ../../packages/park_data
+  # 阅读器媒体管线的纯函数层（裁白边 / 分页 / 命名 / CBZ 文件名），SPEC 8.1–8.2
+  park_media:
+    path: ../../packages/park_media
+  # drift 的公开 API 暴露 QueryExecutor / TableInfo，直接用它就要显式声明
+  drift: ^2.28.0
+  # Android / 桌面需要自带的 sqlite3 原生库（drift 官方要求；Linux 测试不需要）
+  sqlite3_flutter_libs: ^0.5.0
+  # SPEC 1.1：v1.0 视频先用 video_player 落地，媒体层只暴露 PlayerController
+  video_player: ^2.9.0
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

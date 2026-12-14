@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../app/routes.dart';
+import 'history_page.dart';
 import '../../domain/models/failure_copy.dart';
 import '../../domain/models/library_entry.dart';
 import '../../domain/models/view_options.dart';
@@ -20,7 +22,7 @@ class ShelfPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ShelfLayout layout = ref.watch(shelfLayoutProvider);
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('书架'),
@@ -33,7 +35,11 @@ class ShelfPage extends ConsumerWidget {
             ParkSpacing.hGapXs,
           ],
           bottom: const TabBar(
-            tabs: <Widget>[Tab(text: '收藏'), Tab(text: '最近阅读')],
+            tabs: <Widget>[
+              Tab(text: '收藏'),
+              Tab(text: '最近阅读'),
+              Tab(text: '历史'),
+            ],
           ),
         ),
         body: TabBarView(
@@ -48,6 +54,7 @@ class ShelfPage extends ConsumerWidget {
               layout: layout,
               onRetry: () => ref.invalidate(recentProvider),
             ),
+            const HistoryPage(embedded: true),
           ],
         ),
       ),
@@ -143,7 +150,7 @@ class _EntryGrid extends ConsumerWidget {
         return RevealIn(
           child: WorkGridCard(
             entry: entry,
-            onOpen: () => _showNotice(context, '详情页会在下一阶段接入。'),
+            onOpen: () => _openDetail(context, entry),
             onToggleFavorite: () => _toggleFavorite(context, ref, entry),
           ),
         );
@@ -169,13 +176,17 @@ class _EntryList extends ConsumerWidget {
         return RevealIn(
           child: WorkListRow(
             entry: entry,
-            onOpen: () => _showNotice(context, '详情页会在下一阶段接入。'),
+            onOpen: () => _openDetail(context, entry),
             onToggleFavorite: () => _toggleFavorite(context, ref, entry),
           ),
         );
       },
     );
   }
+}
+
+void _openDetail(BuildContext context, LibraryEntry entry) {
+  Navigator.of(context).pushNamed(ParkRoutes.work(entry.sourceId, entry.work.id));
 }
 
 Future<void> _toggleFavorite(

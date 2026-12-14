@@ -23,10 +23,27 @@ void main() {
     }
   });
 
-  testWidgets('onGenerateRoute：四个命名路由落到对应 Tab', (WidgetTester tester) async {
+  test('内容路由：work / read 的生成与解析互逆', () {
+    final String work = ParkRoutes.work('src-demo-comic', 'work-deep-space');
+    expect(work, '/work/src-demo-comic/work-deep-space');
+    final ({String sourceId, String workId})? parsed = ParkRoutes.parseWork(work);
+    expect(parsed!.sourceId, 'src-demo-comic');
+    expect(parsed.workId, 'work-deep-space');
+    expect(ParkRoutes.parseWork('/work/a'), isNull);
+    expect(ParkRoutes.parseWork('/shelf'), isNull);
+
+    final String read = ParkRoutes.read('s', 'w', 'c');
+    expect(ParkRoutes.parseRead(read)!.chapterId, 'c');
+    // 需要转义的 id 也能往返。
+    final String odd = ParkRoutes.work('a b', 'x/y');
+    expect(ParkRoutes.parseWork(odd)!.workId, 'x/y');
+  });
+
+  testWidgets('onGenerateRoute：命名路由落到对应 Tab', (WidgetTester tester) async {
     final Map<String, ParkTab> expected = <String, ParkTab>{
       ParkRoutes.shelf: ParkTab.shelf,
-      ParkRoutes.history: ParkTab.history,
+      ParkRoutes.discovery: ParkTab.discovery,
+      ParkRoutes.search: ParkTab.search,
       ParkRoutes.downloads: ParkTab.downloads,
       ParkRoutes.settings: ParkTab.settings,
       '/nope': ParkTab.shelf, // 未知路由回落书架，不崩

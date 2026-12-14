@@ -7,26 +7,21 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/fake/fake_repositories.dart';
+import '../data/fake/demo_content_session.dart';
+import '../domain/models/content_session.dart';
+export 'repository_providers.dart';
+import 'repository_providers.dart';
 import '../domain/models/app_settings.dart';
 import '../domain/models/download_task.dart';
 import '../domain/models/library_entry.dart';
 import '../domain/models/reading_progress.dart';
 import '../domain/models/view_options.dart';
 import '../domain/repositories/downloads_repository.dart';
-import '../domain/repositories/library_repository.dart';
-import '../domain/repositories/progress_repository.dart';
-import '../domain/repositories/settings_repository.dart';
 
-// ---------------------------------------------------------------- 仓库注入
-final Provider<LibraryRepository> libraryRepositoryProvider =
-    Provider<LibraryRepository>((Ref ref) => FakeLibraryRepository());
-final Provider<ProgressRepository> progressRepositoryProvider =
-    Provider<ProgressRepository>((Ref ref) => FakeProgressRepository());
-final Provider<DownloadsRepository> downloadsRepositoryProvider =
-    Provider<DownloadsRepository>((Ref ref) => FakeDownloadsRepository());
-final Provider<SettingsRepository> settingsRepositoryProvider =
-    Provider<SettingsRepository>((Ref ref) => FakeSettingsRepository());
+// ---------------------------------------------------------------- 内容会话
+/// 详情 / 章节内容的来源。演示阶段是内置库；接插件后换成 RuntimeHost 实现。
+final Provider<ContentSession> contentSessionProvider =
+    Provider<ContentSession>((Ref ref) => DemoContentSession());
 
 // ---------------------------------------------------------------- 书架
 final FutureProvider<List<LibraryEntry>> favoritesProvider =

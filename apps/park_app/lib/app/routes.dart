@@ -1,6 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:park_protocol/park_protocol.dart';
+
+import '../domain/models/content_session.dart';
+import '../ui/pages/reader_router.dart';
+import 'providers.dart';
 import '../ui/pages/settings_page.dart';
+import '../ui/pages/work_detail_page.dart';
 import '../ui/shell/park_shell.dart';
 import '../ui/tokens/tokens.dart';
 
@@ -10,6 +17,28 @@ abstract final class ParkRoutes {
   static const String history = '/history';
   static const String downloads = '/downloads';
   static const String settings = '/settings';
+  static const String discovery = '/discovery';
+  static const String search = '/search';
+
+  /// `/work/<sourceId>/<workId>`：详情页（sourceId 与 workId 都是 [Uri.encodeComponent] 过的）。
+  static String work(String sourceId, String workId) =>
+      '/work/${Uri.encodeComponent(sourceId)}/${Uri.encodeComponent(workId)}';
+
+  /// `/read/<sourceId>/<workId>/<chapterId>`：阅读器。
+  static String read(String sourceId, String workId, String chapterId) =>
+      '/read/${Uri.encodeComponent(sourceId)}/${Uri.encodeComponent(workId)}/${Uri.encodeComponent(chapterId)}';
+
+  static ({String sourceId, String workId})? parseWork(String path) {
+    final List<String> parts = Uri.parse(path).pathSegments;
+    if (parts.length != 3 || parts[0] != 'work') return null;
+    return (sourceId: parts[1], workId: parts[2]);
+  }
+
+  static ({String sourceId, String workId, String chapterId})? parseRead(String path) {
+    final List<String> parts = Uri.parse(path).pathSegments;
+    if (parts.length != 4 || parts[0] != 'read') return null;
+    return (sourceId: parts[1], workId: parts[2], chapterId: parts[3]);
+  }
 
   /// `/settings/appearance` 这类深链；[section] 取 `SettingsSection.slug`。
   static String settingsSection(SettingsSection section) =>
@@ -25,11 +54,69 @@ abstract final class ParkRouter {
     final Uri uri = Uri.parse(name);
     final String path = uri.path;
 
+    // 内容栈：详情 / 阅读器是全屏页，不在底部导航内。
+    final ({String sourceId, String workId})? work = ParkRoutes.parseWork(path);
+    if (work != null) {
+      return _parkPage(
+        Consumer(builder: (BuildContext context, WidgetRef ref, Widget? _) {
+          final ContentSession session = ref.watch(contentSessionProvider);
+          return WorkDetailPage(
+            session: session,
+            sourceId: work.sourceId,
+            workId: work.workId,
+            onBack: () => Navigator.of(context).pop(),
+            onOpenReader: (WorkDetail detail, Chapter chapter) {
+              Navigator.of(context).pushNamed(
+                ParkRoutes.read(detail.sourceId, detail.work.id, chapter.id),
+              );
+            },
+          );
+        }),
+        routeSettings,
+      );
+    }
+    final ({String sourceId, String workId, String chapterId})? read = ParkRoutes.parseRead(path);
+    if (read != null) {
+      return _parkPage(
+        Consumer(builder: (BuildContext context, WidgetRef ref, Widget? _) {
+          final ContentSession session = ref.watch(contentSessionProvider);
+          final Future<WorkDetail> detail = session.loadDetail(read.sourceId, read.workId);
+          return FutureBuilder<WorkDetail>(
+            future: detail,
+            builder: (BuildContext context, AsyncSnapshot<WorkDetail> snapshot) {
+              if (!snapshot.hasData) {
+                return const Scaffold(body: Center(child: CircularProgressIndicator()));
+              }
+              final Chapter chapter = snapshot.data!.chapters.firstWhere(
+                (Chapter c) => c.id == read.chapterId,
+                orElse: () => snapshot.data!.chapters.first,
+              );
+              return ReaderRouter(
+                session: session,
+                sourceId: read.sourceId,
+                workId: read.workId,
+                chapter: chapter,
+                onBack: () => Navigator.of(context).pop(),
+                onChapterChanged: (Chapter next) {
+                  Navigator.of(context).pushReplacementNamed(
+                    ParkRoutes.read(read.sourceId, read.workId, next.id),
+                  );
+                },
+              );
+            },
+          );
+        }),
+        routeSettings,
+      );
+    }
+
     ParkTab tab = ParkTab.shelf;
     SettingsSection? section;
 
-    if (path == ParkRoutes.history) {
-      tab = ParkTab.history;
+    if (path == ParkRoutes.discovery) {
+      tab = ParkTab.discovery;
+    } else if (path == ParkRoutes.search) {
+      tab = ParkTab.search;
     } else if (path == ParkRoutes.downloads) {
       tab = ParkTab.downloads;
     } else if (path.startsWith(ParkRoutes.settings)) {

@@ -27,7 +27,7 @@ void main() {
     final Color before = schemeOf(tester).primary;
 
     // 进设置页（底部导航第 4 项）。
-    await tester.tap(find.byIcon(Icons.tune_outlined));
+    await tester.tap(find.byIcon(Icons.person_outline));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('绛紫'));
@@ -51,7 +51,7 @@ void main() {
     final BuildContext context = tester.element(find.byType(NavigationBar));
     final double before = Theme.of(context).textTheme.bodyMedium!.fontSize!;
 
-    await tester.tap(find.byIcon(Icons.tune_outlined));
+    await tester.tap(find.byIcon(Icons.person_outline));
     await tester.pumpAndSettle();
     await tester.tap(find.text('大'));
     await tester.pumpAndSettle();

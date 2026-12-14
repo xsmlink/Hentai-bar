@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../app/routes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
@@ -15,12 +16,18 @@ import '../widgets/work_cover.dart';
 
 /// 历史：按时间倒序，可清空（二次确认）。
 class HistoryPage extends ConsumerWidget {
-  const HistoryPage({super.key});
+  const HistoryPage({super.key, this.embedded = false});
+
+  /// 嵌在书架「历史」Tab 里时为 true：不画自己的 AppBar（清空按钮移到列表尾部）。
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<List<ReadingProgress>> asyncHistory =
         ref.watch(historyProvider);
+    if (embedded) {
+      return _body(context, ref, asyncHistory);
+    }
     final bool hasEntries = asyncHistory.maybeWhen(
       data: (List<ReadingProgress> list) => list.isNotEmpty,
       orElse: () => false,
@@ -38,7 +45,12 @@ class HistoryPage extends ConsumerWidget {
           ParkSpacing.hGapXs,
         ],
       ),
-      body: asyncHistory.when(
+      body: _body(context, ref, asyncHistory),
+    );
+  }
+
+  Widget _body(BuildContext context, WidgetRef ref, AsyncValue<List<ReadingProgress>> asyncHistory) {
+    return asyncHistory.when(
         loading: () => const DelayedSkeleton(child: ListSkeleton()),
         error: (Object error, StackTrace stackTrace) => ErrorView(
           onRetry: () => ref.read(historyProvider.notifier).reload(),
@@ -52,16 +64,31 @@ class HistoryPage extends ConsumerWidget {
           }
           return ListView.separated(
             padding: ParkSpacing.page,
-            itemCount: entries.length,
+            itemCount: entries.length + (embedded ? 1 : 0),
             separatorBuilder: (BuildContext context, int index) =>
                 ParkSpacing.gapSm,
-            itemBuilder: (BuildContext context, int index) => RevealIn(
-              child: _HistoryRow(progress: entries[index]),
-            ),
+            itemBuilder: (BuildContext context, int index) {
+              if (index == entries.length) {
+                return Align(
+                  alignment: Alignment.center,
+                  child: TextButton(
+                    onPressed: () => _confirmClear(context, ref),
+                    child: const Text('清空历史'),
+                  ),
+                );
+              }
+              return RevealIn(
+                child: _HistoryRow(
+                  progress: entries[index],
+                  onOpen: () => Navigator.of(context).pushNamed(
+                    ParkRoutes.work(entries[index].sourceId, entries[index].work.id),
+                  ),
+                ),
+              );
+            },
           );
         },
-      ),
-    );
+      );
   }
 
   Future<void> _confirmClear(BuildContext context, WidgetRef ref) async {
@@ -77,15 +104,18 @@ class HistoryPage extends ConsumerWidget {
 }
 
 class _HistoryRow extends StatelessWidget {
-  const _HistoryRow({required this.progress});
+  const _HistoryRow({required this.progress, this.onOpen});
 
   final ReadingProgress progress;
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return Card(
-      child: Padding(
+      child: InkWell(
+        onTap: onOpen,
+        child: Padding(
         padding: const EdgeInsets.all(ParkSpacing.md),
         child: Row(
           children: <Widget>[
@@ -121,6 +151,7 @@ class _HistoryRow extends StatelessWidget {
               ),
             ),
           ],
+        ),
         ),
       ),
     );
