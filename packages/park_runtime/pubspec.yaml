@@ -1,0 +1,14 @@
+name: park_runtime
+description: 源插件运行时 — 引擎抽象、实例池、熔断、桥白名单、限速重试与 RuntimeHost。只依赖 park_protocol 与 Dart SDK。
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  park_protocol:
+    path: ../park_protocol
+
+dev_dependencies:
+  test: ^1.25.0

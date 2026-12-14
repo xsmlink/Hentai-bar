@@ -1,0 +1,32 @@
+{
+  "id": "com.demo.novel",
+  "name": "Demo 小说",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "mediaKind": [
+    "novel"
+  ],
+  "entry": "main.js",
+  "hosts": [
+    "127.0.0.1"
+  ],
+  "capabilities": {
+    "feed": true,
+    "search": true,
+    "detail": true,
+    "chapter": true
+  },
+  "rateLimit": {
+    "concurrency": 2,
+    "minIntervalMs": 150
+  },
+  "cache": {
+    "feedTtlSec": 600,
+    "detailTtlSec": 3600
+  },
+  "permissions": [
+    "net",
+    "store"
+  ],
+  "minHostVersion": "1.0.0"
+}

@@ -1,0 +1,16 @@
+name: srcli
+description: 源插件工具链 —— new / lint / pack / smoke（SPEC 第 14 章）。
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  park_protocol:
+    path: ../../packages/park_protocol
+  park_runtime:
+    path: ../../packages/park_runtime
+
+dev_dependencies:
+  test: ^1.25.0

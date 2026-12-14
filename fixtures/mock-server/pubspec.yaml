@@ -1,0 +1,10 @@
+name: park_mock_server
+description: 源插件阅读器 P1 本地 fixture 服务器（comic / novel / video 三套假数据 + 故障注入）。
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.6.0
+
+# 故意零第三方依赖：只用 dart:io / dart:convert / dart:math，
+# 保证 mock-server 在任何机器上 `dart pub get` 都不需要联网拉包。

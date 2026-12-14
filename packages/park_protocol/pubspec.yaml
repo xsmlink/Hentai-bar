@@ -1,0 +1,10 @@
+name: park_protocol
+description: 源插件协议 v1 的冻结模型 — manifest、四方法 Schema、错误码、限额、版本协商。零第三方依赖。
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+dev_dependencies:
+  test: ^1.25.0

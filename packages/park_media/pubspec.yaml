@@ -1,0 +1,10 @@
+name: park_media
+description: 媒体管线的纯函数层 — FTS5 中文 bigram、漫画裁白边判定、小说分页、CBZ 命名与缓存路径。零第三方依赖，无 IO、无 Flutter。
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+dev_dependencies:
+  test: ^1.25.0

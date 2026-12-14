@@ -1,0 +1,8 @@
+# 与仓库根 analysis_options.yaml 的严格档位保持一致（本包可独立分析）。
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  exclude:
+    - ".dart_tool/**"
