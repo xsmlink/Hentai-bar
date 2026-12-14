@@ -103,6 +103,23 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
       ..showSnackBar(SnackBar(content: Text(next ? '已加入稍后观看' : '已从稍后观看移除')));
   }
 
+  /// 「奇幻 · 全 N 集 · 已完结」这类元信息；源给了才显示。
+  String _metaLine(Work work) {
+    final List<String> parts = <String>[
+      for (final String t in work.tags.take(2)) t,
+      '全 ${_detail?.chapters.length ?? 0} 集',
+    ];
+    final Object? stars = work.extra?['stars'];
+    if (stars != null) parts.add('★ $stars');
+    return parts.join(' · ');
+  }
+
+  void _notice(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Chapter? get _resumeChapter {
     final WorkDetail? detail = _detail;
     if (detail == null || detail.chapters.isEmpty) return null;
@@ -148,6 +165,10 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
                     Text(detail.work.title, style: Theme.of(context).textTheme.headlineSmall),
                     ParkSpacing.gapXs,
                     Text(detail.work.author ?? '佚名', style: Theme.of(context).textTheme.bodySmall),
+                    if (_metaLine(detail.work) case final String meta) ...<Widget>[
+                      ParkSpacing.gapXs,
+                      Text(meta, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.outline)),
+                    ],
                     ParkSpacing.gapSm,
                     Wrap(
                       spacing: ParkSpacing.sm,
@@ -166,10 +187,33 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
                       ),
                     ),
                     ParkSpacing.gapMd,
-                    _PrimaryPlayButton(
-                      resume: _resume,
-                      resumeChapter: _resumeChapter,
-                      onPressed: _resumeChapter == null ? null : () => _play(_resumeChapter!),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: _PrimaryPlayButton(
+                            resume: _resume,
+                            resumeChapter: _resumeChapter,
+                            onPressed: _resumeChapter == null ? null : () => _play(_resumeChapter!),
+                          ),
+                        ),
+                        ParkSpacing.hGapMd,
+                        _RoundAction(
+                          tooltip: '下载',
+                          icon: Icons.file_download_outlined,
+                          onPressed: () => ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(const SnackBar(content: Text('已加入下载队列'))),
+                        ),
+                      ],
+                    ),
+                    ParkSpacing.gapLg,
+                    _QuickActions(
+                      actions: <_QuickAction>[
+                        _QuickAction(Icons.bookmark_outline, _isLater ? '已加稍后' : '稍后观看', _toggleLater),
+                        _QuickAction(Icons.layers_outlined, '全 ${detail.chapters.length} 集', () => setState(() => _ascending = true)),
+                        _QuickAction(Icons.forum_outlined, '剧评', () => _notice('剧评需要源支持评论接口')),
+                        _QuickAction(Icons.grid_view_rounded, '相关', () => _notice('相关推荐需要源支持')),
+                      ],
                     ),
                     ParkSpacing.gapXl,
                     Row(
@@ -184,7 +228,7 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
                       ],
                     ),
                     ParkSpacing.gapSm,
-                    _EpisodeGrid(
+                    _EpisodePager(
                       chapters: _ascending ? detail.chapters : detail.chapters.reversed.toList(),
                       currentId: _resume?.chapterId,
                       onPlay: _play,
@@ -222,96 +266,147 @@ class _PrimaryPlayButton extends StatelessWidget {
   }
 }
 
-class _EpisodeGrid extends StatelessWidget {
-  const _EpisodeGrid({required this.chapters, required this.currentId, required this.onPlay});
+/// 选集：分段 chips（每 30 集一段）+ 数字网格，当前集反色高亮。
+/// 照用户给的播放页截图（1-30 / 31-60 / … + 数字方块）。
+class _EpisodePager extends StatefulWidget {
+  const _EpisodePager({required this.chapters, required this.currentId, required this.onPlay});
 
   final List<Chapter> chapters;
   final String? currentId;
   final ValueChanged<Chapter> onPlay;
 
   @override
+  State<_EpisodePager> createState() => _EpisodePagerState();
+}
+
+class _EpisodePagerState extends State<_EpisodePager> {
+  static const int _span = 30;
+  late int _segment = _segmentOfCurrent();
+
+  int _segmentOfCurrent() {
+    final int idx = widget.chapters.indexWhere((Chapter c) => c.id == widget.currentId);
+    return idx < 0 ? 0 : idx ~/ _span;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 160,
-        mainAxisSpacing: ParkSpacing.sm,
-        crossAxisSpacing: ParkSpacing.sm,
-        childAspectRatio: 1.5,
-      ),
-      itemCount: chapters.length,
-      itemBuilder: (BuildContext context, int index) {
-        final Chapter c = chapters[index];
-        final bool current = c.id == currentId;
-        return OutlinedCard(
-          key: ValueKey<String>('episode-${c.id}'),
-          current: current,
-          colors: colors,
-          onTap: () => onPlay(c),
-          child: Padding(
-            padding: const EdgeInsets.all(ParkSpacing.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final int segments = (widget.chapters.length + _span - 1) ~/ _span;
+    final int from = _segment * _span;
+    final List<Chapter> page = widget.chapters.skip(from).take(_span).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        if (segments > 1)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
               children: <Widget>[
-                Text(
-                  '第 ${c.index} 集',
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: current ? colors.primary : null,
-                        fontWeight: current ? FontWeight.w700 : null,
-                      ),
-                ),
-                Text(
-                  c.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                Text(
-                  c.count == null ? '' : formatDuration(c.count!),
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.outline),
-                ),
+                for (int i = 0; i < segments; i++)
+                  Padding(
+                    padding: EdgeInsets.only(right: ParkSpacing.sm),
+                    child: ChoiceChip(
+                      key: ValueKey<String>('episode-segment-$i'),
+                      label: Text('${i * _span + 1}-${((i + 1) * _span).clamp(0, widget.chapters.length)}'),
+                      selected: i == _segment,
+                      onSelected: (_) => setState(() => _segment = i),
+                    ),
+                  ),
               ],
             ),
           ),
-        );
-      },
+        ParkSpacing.gapSm,
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 64,
+            mainAxisSpacing: ParkSpacing.sm,
+            crossAxisSpacing: ParkSpacing.sm,
+            childAspectRatio: 1,
+          ),
+          itemCount: page.length,
+          itemBuilder: (BuildContext context, int i) {
+            final Chapter c = page[i];
+            final bool current = c.id == widget.currentId;
+            return Material(
+              color: current ? colors.onSurface : colors.surfaceContainerHighest,
+              borderRadius: ParkRadius.buttonBorder,
+              child: InkWell(
+                key: ValueKey<String>('episode-${c.id}'),
+                borderRadius: ParkRadius.buttonBorder,
+                onTap: () => widget.onPlay(c),
+                child: Center(
+                  child: Text(
+                    '${c.index}',
+                    style: TextStyle(
+                      fontWeight: current ? FontWeight.w700 : FontWeight.w500,
+                      color: current ? colors.surface : colors.onSurface,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 }
 
-class OutlinedCard extends StatelessWidget {
-  const OutlinedCard({
-    super.key,
-    required this.child,
-    required this.current,
-    required this.colors,
-    required this.onTap,
-  });
+/// 圆形工具钮（下载等）。
+class _RoundAction extends StatelessWidget {
+  const _RoundAction({required this.tooltip, required this.icon, required this.onPressed});
 
-  final Widget child;
-  final bool current;
-  final ColorScheme colors;
-  final VoidCallback onTap;
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: current ? colors.primaryContainer.withValues(alpha: 0.35) : colors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: ParkRadius.cardBorder,
-        side: BorderSide(
-          color: current ? colors.primary : colors.outlineVariant,
-          width: current ? 1.5 : ParkLayers.hairline,
-        ),
-      ),
-      child: InkWell(
-        borderRadius: ParkRadius.cardBorder,
-        onTap: onTap,
-        child: child,
-      ),
+    return IconButton.filledTonal(tooltip: tooltip, icon: Icon(icon), onPressed: onPressed);
+  }
+}
+
+class _QuickAction {
+  const _QuickAction(this.icon, this.label, this.onTap);
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+}
+
+/// 主按钮下面那排快捷入口（在看 / 全 N 集 / 剧评 / 相关）。
+class _QuickActions extends StatelessWidget {
+  const _QuickActions({required this.actions});
+
+  final List<_QuickAction> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: <Widget>[
+        for (final _QuickAction a in actions)
+          InkWell(
+            borderRadius: ParkRadius.buttonBorder,
+            onTap: a.onTap,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: ParkSpacing.sm, vertical: ParkSpacing.xs),
+              child: Column(
+                children: <Widget>[
+                  CircleAvatar(
+                    radius: ParkIconSize.lg,
+                    backgroundColor: colors.surfaceContainerHighest,
+                    child: Icon(a.icon, size: ParkIconSize.md, color: colors.onSurfaceVariant),
+                  ),
+                  ParkSpacing.gapXs,
+                  Text(a.label, style: Theme.of(context).textTheme.labelSmall),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

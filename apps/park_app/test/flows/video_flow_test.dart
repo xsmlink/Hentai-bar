@@ -46,15 +46,27 @@ void main() {
       findsOneWidget,
       reason: '观看记录应驱动主按钮文案',
     );
-    // 第 2 集在选集网格里高亮（当前集）
-    // key 就挂在 OutlinedCard 自己身上，直接按 key 取（不是它的后代）
-    final OutlinedCard current = tester.widget<OutlinedCard>(
-      find.byKey(const ValueKey<String>('episode-video-1-c2')),
+    // 选集是数字方块（照播放页截图）：1 / 2 / 3 都能点到
+    expect(find.byKey(const ValueKey<String>('episode-video-1-c1')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('episode-video-1-c2')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('episode-video-1-c3')), findsOneWidget);
+    // 当前集（第 2 集）反色高亮：方块里的数字文字用 surface 色
+    final Material currentCell = tester.widget<Material>(
+      find.ancestor(
+        of: find.byKey(const ValueKey<String>('episode-video-1-c2')),
+        matching: find.byType(Material),
+      ).first,
     );
-    expect(current.current, isTrue);
-
-    // 每集都显示时长（24 分钟 → 24:00）
-    expect(find.text('24:00'), findsNWidgets(3));
+    final Material otherCell = tester.widget<Material>(
+      find.ancestor(
+        of: find.byKey(const ValueKey<String>('episode-video-1-c1')),
+        matching: find.byType(Material),
+      ).first,
+    );
+    expect(currentCell.color, isNot(otherCell.color), reason: '当前集应与其它集颜色不同');
+    // 快捷入口与下载钮都在
+    expect(find.text('稍后观看'), findsWidgets);
+    expect(find.byTooltip('下载'), findsOneWidget);
 
     // 点主按钮进播放器
     await tester.tap(find.byKey(const ValueKey<String>('video-primary-play')));
