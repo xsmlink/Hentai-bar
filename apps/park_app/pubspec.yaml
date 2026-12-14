@@ -29,7 +29,7 @@ dependencies:
   # SPEC 1.1：v1.0 视频先用 video_player 落地，媒体层只暴露 PlayerController
   video_player: ^2.9.0
   path_provider: ^2.1.6
-
+  webview_flutter: ^4.14.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -40,3 +40,5 @@ flutter:
   assets:
     # 用户源索引的离线快照（网络不可达时发现页仍有源可装）
     - assets/venera_index.json
+    # Venera 源适配器（JS 侧，装进 WebView 运行时）
+    - assets/venera_adapter.js

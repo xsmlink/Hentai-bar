@@ -13,6 +13,9 @@ abstract interface class CatalogRepository {
   /// 卸载：删脚本，保留 store 与 Cookie（SPEC 5.3：按 id 保留，更新只替换代码）。
   Future<void> uninstall(String key);
 
+  /// 读取已安装源脚本正文；未安装返回 null。
+  Future<String?> scriptOf(String key);
+
   /// 启用 / 停用（停用不卸载）。
   Future<void> setEnabled(String key, {required bool enabled});
 }

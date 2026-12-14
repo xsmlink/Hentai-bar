@@ -110,6 +110,13 @@ class HttpCatalogRepository implements CatalogRepository {
   }
 
   @override
+  Future<String?> scriptOf(String key) async {
+    final File file = File('${scriptsDir.path}/$key.js');
+    if (!file.existsSync()) return null;
+    return file.readAsString();
+  }
+
+  @override
   Future<void> setEnabled(String key, {required bool enabled}) {
     if (enabled) {
       _enabled.add(key);

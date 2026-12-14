@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/fake/demo_content_session.dart';
 import '../domain/models/content_session.dart';
+import '../runtime/routing_content_session.dart';
+import '../runtime/webview_source_engine.dart';
 export 'repository_providers.dart';
 import 'repository_providers.dart';
 import '../domain/models/app_settings.dart';
@@ -19,9 +21,15 @@ import '../domain/models/view_options.dart';
 import '../domain/repositories/downloads_repository.dart';
 
 // ---------------------------------------------------------------- 内容会话
-/// 详情 / 章节内容的来源。演示阶段是内置库；接插件后换成 RuntimeHost 实现。
+/// 详情 / 章节内容的来源：演示作品走内置库，**已安装的真实源**走 WebView 运行时。
 final Provider<ContentSession> contentSessionProvider =
-    Provider<ContentSession>((Ref ref) => DemoContentSession());
+    Provider<ContentSession>((Ref ref) {
+  return RoutingContentSession(
+    demoSession: DemoContentSession(),
+    catalog: ref.watch(catalogRepositoryProvider),
+    engineFactory: () => WebViewSourceEngine(),
+  );
+});
 
 // ---------------------------------------------------------------- 书架
 final FutureProvider<List<LibraryEntry>> favoritesProvider =
