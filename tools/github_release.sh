@@ -95,8 +95,19 @@ arts = api(f"/repos/{repo}/actions/runs/{run['id']}/artifacts")['artifacts']
 if not arts:
     print('没有 artifact'); sys.exit(4)
 url = arts[0]['archive_download_url']
-req = urllib.request.Request(url, headers=H)
-with urllib.request.urlopen(req, timeout=120) as r:
+
+# GitHub 的 artifact 下载会 302 到 Azure Blob；跟随重定向时必须去掉 Authorization，
+# 否则 blob 侧返回 401（"Server failed to authenticate the request"）。
+class NoAuthRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None:
+            for k in ('Authorization', 'authorization'):
+                new.remove_header(k)
+        return new
+
+opener = urllib.request.build_opener(NoAuthRedirect)
+with opener.open(urllib.request.Request(url, headers=H), timeout=120) as r:
     data = r.read()
 open('/tmp/park-artifacts.zip', 'wb').write(data)
 print('artifact', arts[0]['name'], len(data), 'bytes')
