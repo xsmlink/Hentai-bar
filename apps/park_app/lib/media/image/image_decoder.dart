@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:park_media/park_media.dart' show BorderScan;
 
 /// 一次解码请求：只描述「渲染需要什么」，不关心传输方式。
@@ -31,6 +33,7 @@ class DecodedImage {
     required this.height,
     required this.bytes,
     this.lumaScan,
+    this.raster,
   });
 
   final int width;
@@ -39,6 +42,10 @@ class DecodedImage {
 
   /// 逐行 / 逐列亮度采样；为空时视为「不裁边」。
   final BorderScan? lumaScan;
+
+  /// 已解码的位图（真实解码器给；合成解码器为 null，页面画占位）。
+  /// 归调用方（图片管线/缓存）负责 `dispose()`。
+  final ui.Image? raster;
 
   @override
   String toString() => 'DecodedImage(${width}x$height, $bytes B)';

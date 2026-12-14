@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../media/image/image_pipeline.dart';
@@ -99,14 +101,26 @@ class _SliceView extends StatelessWidget {
                   ),
                 ),
               ),
-            Center(
-              child: Text(
-                pageNumber == null ? '—' : 'P$pageNumber',
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
+            // 有真实位图就画图；没有（合成解码/未解码）才画占位
+            if (image.raster != null)
+              CustomPaint(
+                painter: _SlicePainter(
+                  raster: image.raster!,
+                  slice: slice,
+                  insetTop: isFirst ? image.insets.top : 0,
+                  insetBottom: isLast ? image.insets.bottom : 0,
+                ),
+                size: Size.infinite,
+              )
+            else
+              Center(
+                child: Text(
+                  pageNumber == null ? '—' : 'P$pageNumber',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ),
-            ),
             if (!image.insets.isZero)
               Align(
                 alignment: Alignment.bottomRight,
@@ -124,6 +138,42 @@ class _SliceView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 把整张位图里属于这一片的行画到当前格子里（`drawImageRect` 裁剪）。
+class _SlicePainter extends CustomPainter {
+  const _SlicePainter({
+    required this.raster,
+    required this.slice,
+    required this.insetTop,
+    required this.insetBottom,
+  });
+
+  final ui.Image raster;
+  final ImageSlice slice;
+  final int insetTop;
+  final int insetBottom;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double top = (slice.top + insetTop).toDouble().clamp(0, raster.height.toDouble());
+    final double height =
+        (slice.height - insetTop - insetBottom).toDouble().clamp(1, raster.height - top);
+    if (size.width <= 0 || size.height <= 0) return;
+    canvas.drawImageRect(
+      raster,
+      Rect.fromLTWH(0, top, raster.width.toDouble(), height),
+      Rect.fromLTWH(0, 0, size.width, size.height),
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SlicePainter oldDelegate) =>
+      oldDelegate.raster != raster ||
+      oldDelegate.slice != slice ||
+      oldDelegate.insetTop != insetTop ||
+      oldDelegate.insetBottom != insetBottom;
 }
 
 class _Placeholder extends StatelessWidget {

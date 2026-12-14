@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:park_media/park_media.dart'
     show CropInsets, detectInsets;
 
@@ -16,6 +18,7 @@ class PreparedImage {
     required this.insets,
     required this.slices,
     required this.fromCache,
+    this.raster,
   });
 
   final String key;
@@ -25,6 +28,9 @@ class PreparedImage {
   final CropInsets insets;
   final List<ImageSlice> slices;
   final bool fromCache;
+
+  /// 已解码位图；为空时页面画占位（合成解码器 / 尚未解码）。
+  final ui.Image? raster;
 
   /// 裁边后实际显示宽（像素）。
   int get displayWidth => insets.cropWidth(width);
@@ -63,6 +69,9 @@ class ImagePipeline {
   int _decodeCount = 0;
   int _cacheHits = 0;
 
+  /// 位图单独放一份（几何进 LRU 缓存，位图跟着这张图片走）。
+  final Map<String, ui.Image> _rasters = <String, ui.Image>{};
+
   int get decodeCount => _decodeCount;
   int get cacheHits => _cacheHits;
 
@@ -85,6 +94,8 @@ class ImagePipeline {
           limitBytes: kMaxDecodedImageBytes,
         );
       }
+      final ui.Image? raster = decoded.raster;
+      if (raster != null) _rasters[key] = raster;
       final CropInsets rawInsets = decoded.lumaScan == null
           ? CropInsets.zero
           : detectInsets(decoded.lumaScan!);
@@ -114,6 +125,7 @@ class ImagePipeline {
       insets: cropMargins ? cached.insets : CropInsets.zero,
       slices: slices,
       fromCache: fromCache,
+      raster: _rasters[key],
     );
   }
 }

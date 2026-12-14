@@ -4,6 +4,7 @@ import 'package:park_protocol/park_protocol.dart';
 import '../../domain/models/content_session.dart';
 import '../../media/comic/comic_models.dart';
 import '../../media/image/image_decoder.dart';
+import '../../media/image/network_image_decoder.dart';
 import '../../media/novel/novel_models.dart';
 import '../../media/video/player_controller.dart';
 import '../tokens/tokens.dart';
@@ -137,7 +138,7 @@ class _ReaderRouterState extends State<ReaderRouter> {
           sourceId: widget.sourceId,
           workId: widget.workId,
           chapter: ComicChapter(id: widget.chapter.id, title: widget.chapter.title, pages: pages, index: widget.chapter.index),
-          decoder: SyntheticImageDecoder(),
+          decoder: _decoderFor(pages),
           initialPage: widget.initialPage,
           cropMargins: widget.cropMargins,
           onChapterChanged: (ComicChapterStep step) => _stepChapter(step),
@@ -186,6 +187,14 @@ class _ReaderRouterState extends State<ReaderRouter> {
         ],
       ),
     );
+  }
+
+  /// 真源给的是 http(s) 地址 → 用真实下载解码；演示数据是 synthetic:// → 用合成解码器。
+  ImageDecoder _decoderFor(List<ComicPage> pages) {
+    if (pages.isNotEmpty && pages.first.url.startsWith('http')) {
+      return NetworkImageDecoder();
+    }
+    return SyntheticImageDecoder();
   }
 
   void _stepChapter(ComicChapterStep step) {
