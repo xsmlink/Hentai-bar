@@ -180,6 +180,32 @@ CI 的「依赖与静态检查」在跑测试**之前**先 `flutter analyze`，�
 
 全套 **131 条**通过。
 
+
+## 3.6 P3-g：把真实源接进 App（WebView 运行时）
+
+| 件 | 作用 |
+|---|---|
+| `runtime/source_engine.dart` | 引擎抽象（load / invoke / dispose）；平台无后端时抛 `EngineUnavailable` |
+| `runtime/webview_source_engine.dart` | 无头 WebView 里跑「适配器 + Venera 源脚本」；`bridge.fetch/store/log/now` 走 JS 通道回宿主执行；逐源记录访问过的域 |
+| `runtime/runtime_content_session.dart` | 引擎结果先过 `Schema.validate`（失败 `E_PARSE` 带字段路径）；detail 缓存、章节元数据回填（`<comic>/<ep>` 复合 id） |
+| `runtime/routing_content_session.dart` | 演示源走内置库；已安装源走运行时；未安装 → `E_NOTFOUND`「先去源与插件装一下」 |
+| providers | `contentSessionProvider` = RoutingContentSession + WebView 引擎工厂 |
+
+**测试**：运行时与路由 12 条（形状不合法 → `E_PARSE`、媒体类型不符 → `E_PARSE`、源报错原样上抛、
+同源会话复用、未安装源提示、dispose 透传）。全套 **143 条**通过。
+
+**依赖变更**：`flutter_inappwebview` → 官方 `webview_flutter`。
+原因：inappwebview 的 Android Gradle 脚本用了已废弃的 `proguard-android.txt`，
+与 Flutter 3.50 的 AGP 冲突，`assembleDebug` 直接失败；官方包无此问题。
+
+**已知边界（待真机确认）**
+
+| # | 边界 | 现状 | 收紧方式 |
+|---|---|---|---|
+| B1 | Venera 源不声明 `hosts` | 目前 http/https 全放行，逐源记录访问域 | 源加 hosts 声明后走白名单校验（`SourceBridge` 已有实现） |
+| B2 | 无头 WebView 兼容性 | Dart 侧协议与路由已有测试；真机 JS 通道未验证 | 装机后点开一个源试 feed，失败按日志定位 |
+| B3 | 本机 arm64 无法跑 CMake | 带原生插件的包只能由 CI 产出 | CI（x86_64）出包；本机只跑 analyze/test |
+
 ## 4. 待确认清单（P3）
 
 | # | 位置 | 默认值 | 理由 |
