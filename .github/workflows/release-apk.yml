@@ -35,3 +35,12 @@ jobs:
         with:
           name: park-app-release
           path: apps/park_app/build/app/outputs/flutter-apk/app-release.apk
+      # 打 tag 触发时，把 APK 挂到同名 Release（右侧「发布版」可见）
+      - name: 发布到 Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: apps/park_app/build/app/outputs/flutter-apk/app-release.apk
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
