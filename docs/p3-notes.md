@@ -224,6 +224,35 @@ CI 的「依赖与静态检查」在跑测试**之前**先 `flutter analyze`，�
 **测试经验（已写入用例注释）**：`testWidgets` 里解码图片必须放在 `tester.runAsync` 内，
 否则假时钟不推进引擎解码回调，用例会挂死到超时（现象是 flutter_tester 被 SIGTERM）。
 
+
+## 3.8 P3-i：视频真实播放 + 源管理页诊断（2026-12-15）
+
+### 视频：从「假控制器」到真播放
+
+之前 `ReaderRouter` 一律用 `FakePlayerController`，等于视频永远播不出来。现在：
+
+| 件 | 作用 |
+|---|---|
+| `media/video/default_player.dart` | 按流地址选实现：`http(s)` → `VideoPlayerAdapter`（真播放）；`synthetic://` → 假控制器（演示/测试） |
+| `ReaderRouter` | 用 `defaultPlayerFor(source)`；测试仍可注入自己的工厂 |
+
+换 media_kit（SPEC 1.1 的接口先行要求）时只改 `default_player.dart` 一处，调用方零改动。
+3 条测试：http 流→真实、演示流→假、混合流里有 http 即真实。
+
+### 源管理：看得见运行时在干什么
+
+对应 Hentai-Park「我的 → 站点」。
+
+| 件 | 作用 |
+|---|---|
+| `runtime/source_diagnostics.dart` | 按源记录：访问过的域（去重）、日志环形 50 条、最近错误码+人话、状态 idle/ok/error；`ChangeNotifier` |
+| `WebViewSourceEngine` | 汇报 hosts / log / error；`providers` 注入 diagnostics |
+| `SourcesPage` | 已安装源显示状态、访问过的域、最近错误、可展开日志；**卸载二次确认**（删脚本，Cookie 与设置保留） |
+
+8 条测试：诊断状态机、域去重、日志环形上限、变更通知；页面安装、诊断展示、卸载确认（取消不调用仓库）。
+
+全套 **157 条**通过。
+
 ## 4. 待确认清单（P3）
 
 | # | 位置 | 默认值 | 理由 |
