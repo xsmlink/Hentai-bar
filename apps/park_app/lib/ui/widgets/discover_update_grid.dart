@@ -59,23 +59,43 @@ class DiscoverUpdateGrid extends StatelessWidget {
                       children: <Widget>[
                         Text(
                           item.work.title,
-                          maxLines: ParkTextLines.single,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         ParkSpacing.gapXs,
-                        Text(
-                          item.latestText ?? item.work.latest ?? '',
-                          maxLines: ParkTextLines.single,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
+                        // 标签只放前两个：卡片窄，多了会挤掉标题
+                        if (item.work.tags.isNotEmpty)
+                          Wrap(
+                            spacing: ParkSpacing.xs,
+                            children: <Widget>[
+                              for (final String tag in item.work.tags.take(2))
+                                _MiniTag(text: tag),
+                            ],
+                          ),
                         const Spacer(),
-                        if (showSource) Text(
-                          item.sourceName,
-                          maxLines: ParkTextLines.single,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall,
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                item.latestText ?? item.work.latest ?? '',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    ),
+                              ),
+                            ),
+                            if (showSource)
+                              Text(
+                                item.sourceName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    ),
+                              ),
+                          ],
                         ),
                       ],
                     ),
@@ -86,5 +106,30 @@ class DiscoverUpdateGrid extends StatelessWidget {
           ),
         );
     }
+  }
+}
+
+/// 卡片上的小标签（描边圆角，和 HentaiPark 作品卡一致）。
+class _MiniTag extends StatelessWidget {
+  const _MiniTag({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: ParkSpacing.sm, vertical: 1),
+      decoration: BoxDecoration(
+        border: Border.all(color: colors.outlineVariant, width: ParkLayers.hairline),
+        borderRadius: ParkRadius.pillBorder,
+      ),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+      ),
+    );
   }
 }

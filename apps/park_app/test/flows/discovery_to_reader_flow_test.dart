@@ -23,7 +23,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // 1) 发现页是首屏之外的书架；切到发现
-    await tester.tap(find.text('发现'));
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('发现')));
     await tester.pumpAndSettle();
     expect(find.text('继续看'), findsOneWidget);
 

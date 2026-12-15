@@ -5,11 +5,13 @@ import 'package:park_protocol/park_protocol.dart';
 
 import '../domain/models/content_session.dart';
 import '../domain/models/library_entry.dart';
+import '../domain/models/search_result.dart';
 import '../domain/models/subscription.dart';
 import '../domain/repositories/library_repository.dart';
 import '../domain/repositories/watch_list_repository.dart';
 import '../ui/pages/reader_router.dart';
 import 'providers.dart';
+import '../ui/pages/search_page.dart';
 import '../ui/pages/settings_page.dart';
 import '../ui/pages/image_gallery_page.dart';
 import '../ui/pages/sources_page.dart';
@@ -71,6 +73,21 @@ abstract final class ParkRouter {
     final String name = routeSettings.name ?? ParkRoutes.shelf;
     final Uri uri = Uri.parse(name);
     final String path = uri.path;
+
+    // 搜索是整页（HentaiPark 里从发现页搜索框进入），不占底部 Tab。
+    if (path == ParkRoutes.search) {
+      return _parkPage(
+        Consumer(builder: (BuildContext context, WidgetRef ref, Widget? _) {
+          return SearchPage(
+            repository: ref.watch(searchRepositoryProvider),
+            onOpenHit: (SearchHit hit) {
+              Navigator.of(context).pushNamed(ParkRoutes.work(hit.sourceId, hit.work.id));
+            },
+          );
+        }),
+        routeSettings,
+      );
+    }
 
     if (path == ParkRoutes.sources) {
       return _parkPage(
@@ -234,13 +251,11 @@ abstract final class ParkRouter {
       );
     }
 
-    ParkTab tab = ParkTab.shelf;
+    ParkTab tab = ParkTab.discovery;
     SettingsSection? section;
 
-    if (path == ParkRoutes.discovery) {
-      tab = ParkTab.discovery;
-    } else if (path == ParkRoutes.search) {
-      tab = ParkTab.search;
+    if (path == ParkRoutes.shelf) {
+      tab = ParkTab.shelf;
     } else if (path == ParkRoutes.downloads) {
       tab = ParkTab.downloads;
     } else if (path.startsWith(ParkRoutes.settings)) {

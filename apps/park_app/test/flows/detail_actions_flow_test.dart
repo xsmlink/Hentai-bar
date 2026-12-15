@@ -26,7 +26,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // 发现 → 打开一部**未收藏**的漫画（纸片小镇只在最近阅读里）
-    await tester.tap(find.text('发现'));
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('发现')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('纸片小镇').first);
     await tester.pumpAndSettle();
@@ -38,7 +38,7 @@ void main() {
     // 回书架看收藏
     await tester.tap(find.byIcon(Icons.arrow_back).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('书架'));
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('收藏')));
     await tester.pumpAndSettle();
     expect(find.text('纸片小镇'), findsWidgets);
   });
@@ -57,7 +57,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('发现'));
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('发现')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('纸片小镇').first);
     await tester.pumpAndSettle();
@@ -67,7 +67,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.arrow_back).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('书架'));
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('收藏')));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(Tab, '订阅'));
     await tester.pumpAndSettle();

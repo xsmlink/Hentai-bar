@@ -41,6 +41,9 @@ class DiscoveryPageState extends State<DiscoveryPage> {
   late Future<DiscoveryFeed> _feedFuture;
   DiscoveryCategory _category = DiscoveryCategory.all;
 
+  /// 来源筛选（null = 全部站点）。
+  String? _sourceId;
+
   @override
   void initState() {
     super.initState();
@@ -87,6 +90,7 @@ class DiscoveryPageState extends State<DiscoveryPage> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const DelayedSkeleton(child: DiscoverSkeleton());
           }
+          _feed = snapshot.data;
           if (snapshot.hasError) {
             return ErrorView(
               message: DiscoveryCopy.failure,
@@ -108,20 +112,131 @@ class DiscoveryPageState extends State<DiscoveryPage> {
     );
   }
 
+  Future<void> _pickCategory(BuildContext context) async {
+    final DiscoveryCategory? next = await showModalBottomSheet<DiscoveryCategory>(
+      context: context,
+      builder: (BuildContext context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            for (final DiscoveryCategory c in DiscoveryCategory.values)
+              ListTile(
+                key: ValueKey<String>('pick-category-${c.name}'),
+                title: Text(c.label),
+                trailing: c == _category ? const Icon(Icons.check) : null,
+                onTap: () => Navigator.of(context).pop(c),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (next != null) _selectCategory(next);
+  }
+
+  Future<void> _pickSource(BuildContext context, DiscoveryFeed feed) async {
+    final List<SourceShelf> shelves = feed.shelves(_category);
+    final String? next = await showModalBottomSheet<String>(
+      context: context,
+      builder: (BuildContext context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            ListTile(
+              key: const ValueKey<String>('pick-source-all'),
+              title: const Text('全部站点'),
+              trailing: _sourceId == null ? const Icon(Icons.check) : null,
+              onTap: () => Navigator.of(context).pop(''),
+            ),
+            for (final SourceShelf shelf in shelves)
+              ListTile(
+                key: ValueKey<String>('pick-source-${shelf.sourceId}'),
+                title: Text(shelf.sourceName),
+                trailing: _sourceId == shelf.sourceId ? const Icon(Icons.check) : null,
+                onTap: () => Navigator.of(context).pop(shelf.sourceId),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (next == null) return;
+    setState(() => _sourceId = next.isEmpty ? null : next);
+  }
+
+  String _sourceNameOf(String sourceId) {
+    for (final SourceShelf s in _feed?.shelves(_category) ?? const <SourceShelf>[]) {
+      if (s.sourceId == sourceId) return s.sourceName;
+    }
+    return sourceId;
+  }
+
+  DiscoveryFeed? _feed;
+
   Widget _buildContent(DiscoveryFeed feed) {
     // Hentai-Park 式结构：分类 → 站点行 → 作品横滑（`shelves` 只是 latest 的分组视图，
     // 不改仓库契约，所以既有 16 条页面测试继续成立）。
-    final List<SourceShelf> shelves = feed.shelves(_category);
+    final List<SourceShelf> allShelves = feed.shelves(_category);
+    final List<SourceShelf> shelves = _sourceId == null
+        ? allShelves
+        : allShelves.where((SourceShelf s) => s.sourceId == _sourceId).toList();
     return RefreshIndicator(
       onRefresh: _reload,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.only(bottom: ParkSpacing.xl),
         children: <Widget>[
+          // 第一排：内容类型 / 来源（对齐 HentaiPark 顶部两排筛选）
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+                ParkSpacing.lg, ParkSpacing.sm, ParkSpacing.lg, ParkSpacing.xs),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: _FilterButton(
+                    key: const ValueKey<String>('filter-category'),
+                    label: '内容类型',
+                    value: _category == DiscoveryCategory.all ? '全部' : _category.label,
+                    onTap: () => _pickCategory(context),
+                  ),
+                ),
+                ParkSpacing.hGapSm,
+                Expanded(
+                  child: _FilterButton(
+                    key: const ValueKey<String>('filter-source'),
+                    label: '站点',
+                    value: _sourceId == null ? '全部' : _sourceNameOf(_sourceId!),
+                    onTap: () => _pickSource(context, feed),
+                  ),
+                ),
+              ],
+            ),
+          ),
           Padding(
             padding: ParkSpacing.page,
             child: DiscoverSearchBar(
               onTap: () => widget.onOpenSearch?.call(),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: ParkSpacing.lg),
+            child: Text(
+              '聚合搜索：全部内容、全部类型',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+          ),
+          ParkSpacing.gapMd,
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: ParkSpacing.lg),
+            child: Row(
+              children: <Widget>[
+                Text('全部站点', style: Theme.of(context).textTheme.headlineSmall),
+                const Spacer(),
+                TextButton(
+                  onPressed: () => widget.onOpenSearch?.call(),
+                  child: const Text('查看全部 >'),
+                ),
+              ],
             ),
           ),
           if (feed.continueReading.isNotEmpty) ...<Widget>[
@@ -203,8 +318,19 @@ class _ShelfHeader extends StatelessWidget {
               shelf.notice!,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.outline),
             ),
-          TextButton(
+          // 眼睛 = 站点作品数（对齐 HentaiPark 站点行：图标 + 名称 + 眼睛 + 进入）
+          Icon(Icons.visibility_outlined, size: ParkIconSize.sm, color: colors.onSurfaceVariant),
+          SizedBox(width: ParkSpacing.xs),
+          Text('${shelf.items.length}', style: Theme.of(context).textTheme.labelSmall),
+          SizedBox(width: ParkSpacing.sm),
+          OutlinedButton(
             key: ValueKey<String>('shelf-enter-${shelf.sourceId}'),
+            style: OutlinedButton.styleFrom(
+              padding: EdgeInsets.symmetric(horizontal: ParkSpacing.md),
+              minimumSize: const Size(0, 30),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: const StadiumBorder(),
+            ),
             onPressed: onMore,
             child: const Text('进入'),
           ),
@@ -237,6 +363,55 @@ class _ShelfRow extends StatelessWidget {
             child: DiscoverUpdateGrid.cardFor(context, item, () => onTap?.call(item), showSource: false),
           );
         },
+      ),
+    );
+  }
+}
+
+/// 顶部筛选按钮（HentaiPark 的双排筛选：小标题 + 当前值 + 下拉箭头）。
+class _FilterButton extends StatelessWidget {
+  const _FilterButton({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    return InkWell(
+      borderRadius: ParkRadius.buttonBorder,
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+            horizontal: ParkSpacing.md, vertical: ParkSpacing.sm),
+        decoration: BoxDecoration(
+          color: colors.surfaceContainerLowest,
+          borderRadius: ParkRadius.buttonBorder,
+          border: Border.all(color: colors.outlineVariant, width: ParkLayers.hairline),
+        ),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(label, style: Theme.of(context).textTheme.labelSmall),
+                  Text(value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium),
+                ],
+              ),
+            ),
+            Icon(Icons.keyboard_arrow_down, size: ParkIconSize.sm),
+          ],
+        ),
       ),
     );
   }

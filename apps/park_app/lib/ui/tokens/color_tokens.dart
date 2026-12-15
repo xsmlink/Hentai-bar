@@ -14,9 +14,25 @@ abstract final class ParkColors {
   static const Color amber = Color(0xFFB87A1E);
   static const Color graphite = Color(0xFF5C6470);
 
-  // ---- 背景基色：深色比 M3 默认再深一档，正文对比度更高 ----
-  static const Color darkBase = Color(0xFF0F1114);
-  static const Color lightBase = Color(0xFFF7F8FA);
+  // ---- 背景基色：对齐 HentaiPark 的纯黑底 + 分层灰面 ----
+  static const Color darkBase = Color(0xFF000000);
+  static const Color lightBase = Color(0xFFF5F6F8);
+
+  /// 深色下的分层：卡片面 / 悬停面 / 描边 / 次要文字。
+  /// 首页截图里层次就靠这三档灰 + 1px 描边撑起来，不用阴影。
+  static const Color darkSurface = Color(0xFF121214);
+  static const Color darkSurfaceHigh = Color(0xFF1B1B1F);
+  static const Color darkOutline = Color(0xFF2A2A2F);
+  static const Color darkTextSecondary = Color(0xFF9A9AA0);
+
+  /// 浅色下的分层（主体用浅色）：白卡片 + 浅灰底 + 细描边。
+  static const Color lightSurface = Color(0xFFFFFFFF);
+  static const Color lightSurfaceHigh = Color(0xFFEDEFF3);
+  static const Color lightOutline = Color(0xFFE3E6EA);
+  static const Color lightTextSecondary = Color(0xFF6B7280);
+
+  /// 评分/热度这类强调色（截图里是暖黄）。
+  static const Color rating = Color(0xFFE9B949);
 
   // ---- 骨架屏的两档亮度 ----
   static const Color skeletonBaseDark = Color(0x1FFFFFFF);

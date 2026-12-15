@@ -7,7 +7,7 @@ import '../ui/tokens/tokens.dart';
 ///
 /// - 颜色一律走 `ColorScheme.fromSeed`（`SPEC.md` 11.1），seed 来自强调色预设；
 /// - 字号 / 行高 / 圆角 / 间距全部取 Token，组件里不再出现魔法数；
-/// - 深色为默认（[AppearanceMode.dark]），浅色只是同一套 seed 的另一亮度。
+/// - **浅色是默认**（[AppearanceMode.light]）；深色是同一套 seed 的另一亮度，纯黑底。
 ThemeData buildParkTheme({
   required AccentId accent,
   required Brightness brightness,
@@ -15,10 +15,34 @@ ThemeData buildParkTheme({
   DensityLevel density = DensityLevel.standard,
 }) {
   final AccentPreset preset = ParkAccents.of(accent);
-  final ColorScheme scheme = ColorScheme.fromSeed(
+  ColorScheme scheme = ColorScheme.fromSeed(
     seedColor: preset.seed,
     brightness: brightness,
   );
+  // 深色按 HentaiPark 截图的层次来：纯黑底 + 两档灰面 + 细描边，不用阴影。
+  if (brightness == Brightness.dark) {
+    scheme = scheme.copyWith(
+      surface: ParkColors.darkBase,
+      surfaceContainerLowest: ParkColors.darkBase,
+      surfaceContainerLow: ParkColors.darkSurface,
+      surfaceContainer: ParkColors.darkSurface,
+      surfaceContainerHigh: ParkColors.darkSurfaceHigh,
+      surfaceContainerHighest: ParkColors.darkSurfaceHigh,
+      outlineVariant: ParkColors.darkOutline,
+      onSurfaceVariant: ParkColors.darkTextSecondary,
+    );
+  } else {
+    scheme = scheme.copyWith(
+      surface: ParkColors.lightBase,
+      surfaceContainerLowest: ParkColors.lightSurface,
+      surfaceContainerLow: ParkColors.lightSurface,
+      surfaceContainer: ParkColors.lightSurface,
+      surfaceContainerHigh: ParkColors.lightSurfaceHigh,
+      surfaceContainerHighest: ParkColors.lightSurfaceHigh,
+      outlineVariant: ParkColors.lightOutline,
+      onSurfaceVariant: ParkColors.lightTextSecondary,
+    );
+  }
   final ThemeData base = ThemeData(colorScheme: scheme, useMaterial3: true);
   final TextTheme text = _buildTextTheme(
     base.textTheme,

@@ -8,7 +8,7 @@ import 'theme.dart';
 
 /// 应用根组件：`ProviderScope` 在 `main.dart` 里，这里只负责「设置 → 主题 + 路由」。
 ///
-/// 深色是默认（[AppSettings.appearance] 默认 [AppearanceMode.dark]）。
+/// **浅色是默认**（[AppSettings.appearance] 默认 [AppearanceMode.light]），深色可选。
 class ParkApp extends ConsumerWidget {
   const ParkApp({super.key});
 
@@ -37,7 +37,7 @@ class ParkApp extends ConsumerWidget {
         fontSize: settings.fontSize,
         density: settings.density,
       ),
-      initialRoute: ParkRoutes.shelf,
+      initialRoute: ParkRoutes.discovery,
       onGenerateRoute: ParkRouter.onGenerateRoute,
     );
   }

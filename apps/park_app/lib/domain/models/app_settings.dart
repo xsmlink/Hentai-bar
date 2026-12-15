@@ -37,7 +37,7 @@ const List<int> kCacheLimitChoicesMb = <int>[128, 256, 512, 1024, 2048];
 /// 全局设置。不可变；所有修改走 `copyWith` 后整体交给 `SettingsRepository` 保存。
 class AppSettings {
   const AppSettings({
-    this.appearance = AppearanceMode.dark,
+    this.appearance = AppearanceMode.light,
     this.accent = AccentId.indigo,
     this.fontSize = FontSizePreset.standard,
     this.density = DensityLevel.standard,

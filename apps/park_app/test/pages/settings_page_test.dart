@@ -49,6 +49,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('深色'));
+    await tester.pumpAndSettle();
+    expect(repo.settings.appearance, AppearanceMode.dark);
+
     await tester.tap(find.text('浅色'));
     await tester.pumpAndSettle();
     expect(repo.settings.appearance, AppearanceMode.light);
@@ -56,7 +60,7 @@ void main() {
     await tester.tap(find.byType(Switch).first);
     await tester.pumpAndSettle();
     expect(repo.settings.cropMargins, isFalse);
-    expect(repo.saveCount, 2);
+    expect(repo.saveCount, 3);
   });
 
   testWidgets('设置：清理缓存给出人话提示', (WidgetTester tester) async {

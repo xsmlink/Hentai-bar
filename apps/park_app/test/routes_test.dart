@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:park_app/app/routes.dart';
 import 'package:park_app/app/theme.dart';
 import 'package:park_app/domain/models/app_settings.dart';
+import 'package:park_app/ui/pages/search_page.dart';
 import 'package:park_app/ui/pages/settings_page.dart';
 import 'package:park_app/ui/shell/park_shell.dart';
 
@@ -39,14 +40,31 @@ void main() {
     expect(ParkRoutes.parseWork(odd)!.workId, 'x/y');
   });
 
+  testWidgets('搜索是一整页（从发现页搜索框进入，不占底部 Tab）', (WidgetTester tester) async {
+    final GlobalKey<NavigatorState> navKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(ProviderScope(
+      overrides: fastOverrides(),
+      child: MaterialApp(
+        navigatorKey: navKey,
+        theme: buildParkTheme(accent: AccentId.indigo, brightness: Brightness.light),
+        onGenerateRoute: ParkRouter.onGenerateRoute,
+        initialRoute: ParkRoutes.discovery,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    navKey.currentState!.pushNamed(ParkRoutes.search);
+    await tester.pumpAndSettle();
+    expect(find.byType(SearchPage), findsOneWidget);
+  });
+
   testWidgets('onGenerateRoute：命名路由落到对应 Tab', (WidgetTester tester) async {
     final Map<String, ParkTab> expected = <String, ParkTab>{
       ParkRoutes.shelf: ParkTab.shelf,
       ParkRoutes.discovery: ParkTab.discovery,
-      ParkRoutes.search: ParkTab.search,
       ParkRoutes.downloads: ParkTab.downloads,
       ParkRoutes.settings: ParkTab.settings,
-      '/nope': ParkTab.shelf, // 未知路由回落书架，不崩
+      '/nope': ParkTab.discovery, // 未知路由回落发现页，不崩
     };
 
     for (final MapEntry<String, ParkTab> entry in expected.entries) {

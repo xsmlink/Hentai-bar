@@ -30,7 +30,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // 发现页打开演示库里的视频作品
-    await tester.tap(find.text('发现'));
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('发现')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('山与海之间').first);
     await tester.pumpAndSettle();

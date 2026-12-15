@@ -4,23 +4,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../domain/models/discovery_feed.dart';
-import '../../domain/models/search_result.dart';
 import '../../app/routes.dart';
 import '../pages/discovery_page.dart';
 import '../pages/downloads_page.dart';
-import '../pages/search_page.dart';
 import '../pages/settings_page.dart';
 import '../pages/shelf_page.dart';
 
-/// 底部导航的五个入口（发现 / 搜索 / 书架 / 下载 / 我的）。
-/// 历史并入书架的「最近阅读」，设置并入「我的」（`docs/reference-gap-matrix.md`）。
-enum ParkTab { discovery, search, shelf, downloads, settings }
+/// 底部导航的四个入口（发现 / 收藏 / 下载 / 我的）——对齐 HentaiPark：
+/// 搜索不占 Tab，改成发现页顶部的搜索框进入；历史与订阅并进「收藏」页。
+enum ParkTab { discovery, shelf, downloads, settings }
 
 /// 应用外壳：底部导航 + 四页常驻（IndexedStack 保留滚动位置与 Tab 状态）。
 class ParkShell extends StatefulWidget {
   const ParkShell({
     super.key,
-    this.initialTab = ParkTab.shelf,
+    this.initialTab = ParkTab.discovery,
     this.initialSettingsSection,
   });
 
@@ -48,11 +46,7 @@ class _ParkShellState extends State<ParkShell> {
                 repository: ref.watch(discoveryRepositoryProvider),
                 onOpenWork: (DiscoveryItem item) => _openWork(context, item.sourceId, item.work.id),
                 onOpenCategory: (String category) {},
-                onOpenSearch: () => _select(ParkTab.search.index),
-              ),
-              SearchPage(
-                repository: ref.watch(searchRepositoryProvider),
-                onOpenHit: (SearchHit hit) => _openWork(context, hit.sourceId, hit.work.id),
+                onOpenSearch: () => Navigator.of(context).pushNamed(ParkRoutes.search),
               ),
               const ShelfPage(),
               const DownloadsPage(),
@@ -69,14 +63,9 @@ class _ParkShellState extends State<ParkShell> {
                 label: '发现',
               ),
               NavigationDestination(
-                icon: Icon(Icons.search),
-                selectedIcon: Icon(Icons.search),
-                label: '搜索',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.bookmarks_outlined),
-                selectedIcon: Icon(Icons.bookmarks),
-                label: '书架',
+                icon: Icon(Icons.bookmark_border),
+                selectedIcon: Icon(Icons.bookmark),
+                label: '收藏',
               ),
               NavigationDestination(
                 icon: Icon(Icons.download_outlined),

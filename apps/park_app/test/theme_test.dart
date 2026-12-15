@@ -9,15 +9,15 @@ import 'package:park_app/ui/tokens/tokens.dart';
 import 'support/harness.dart';
 
 void main() {
-  testWidgets('深色是默认主题', (WidgetTester tester) async {
+  testWidgets('浅色是默认主题', (WidgetTester tester) async {
     await pumpParkApp(tester);
     await tester.pumpAndSettle();
 
     final MaterialApp app = tester.widget(find.byType(MaterialApp));
-    expect(app.themeMode, ThemeMode.dark);
+    expect(app.themeMode, ThemeMode.light);
 
     final BuildContext context = tester.element(find.byType(NavigationBar));
-    expect(Theme.of(context).brightness, Brightness.dark);
+    expect(Theme.of(context).brightness, Brightness.light);
   });
 
   testWidgets('切换强调色后 colorScheme.primary 变化', (WidgetTester tester) async {
@@ -39,7 +39,7 @@ void main() {
       after,
       ColorScheme.fromSeed(
         seedColor: ParkColors.violet,
-        brightness: Brightness.dark,
+        brightness: schemeOf(tester).brightness,
       ).primary,
     );
   });
@@ -72,9 +72,9 @@ void main() {
     }
   });
 
-  test('设置默认值：深色 / 靛青 / 标准字号 / 3 并发 / 仅 Wi-Fi', () {
+  test('设置默认值：浅色 / 靛青 / 标准字号 / 3 并发 / 仅 Wi-Fi', () {
     const AppSettings settings = AppSettings();
-    expect(settings.appearance, AppearanceMode.dark);
+    expect(settings.appearance, AppearanceMode.light);
     expect(settings.accent, AccentId.indigo);
     expect(settings.fontSize, FontSizePreset.standard);
     expect(settings.concurrency, 3);
@@ -118,7 +118,7 @@ void main() {
       schemeOf(tester).primary,
       ColorScheme.fromSeed(
         seedColor: ParkColors.amber,
-        brightness: Brightness.dark,
+        brightness: schemeOf(tester).brightness,
       ).primary,
     );
   });
