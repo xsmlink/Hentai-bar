@@ -307,6 +307,16 @@ class FakeSettingsRepository implements SettingsRepository {
   }
 
   @override
+  Future<AppSettings> restoreBackupFromFile(String path) async {
+    await _wait(latency);
+    restoredFiles.add(path);
+    return _settings;
+  }
+
+  /// 测试断言：从文件恢复被调用过哪些路径。
+  final List<String> restoredFiles = <String>[];
+
+  @override
   Future<AppSettings> restoreBackup() async {
     await _wait(latency);
     return _settings;

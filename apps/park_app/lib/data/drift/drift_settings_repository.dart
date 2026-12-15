@@ -145,6 +145,17 @@ class DriftSettingsRepository implements SettingsRepository {
   }
 
   @override
+  Future<AppSettings> restoreBackupFromFile(String path) async {
+    final File file = File(path);
+    if (!await file.exists()) {
+      throw StateError('备份文件不存在：$path');
+    }
+    final Object? decoded = jsonDecode(await file.readAsString());
+    await BackupService(_dao).importBackup(decoded);
+    return load();
+  }
+
+  @override
   Future<AppSettings> restoreBackup() async {
     final File file = _backupFile();
     if (!await file.exists()) {

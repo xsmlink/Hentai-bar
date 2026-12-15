@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
@@ -355,6 +356,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         ),
       ),
       SettingRow(
+        label: '从文件恢复',
+        description: '选一个之前导出的备份文件（.json）',
+        trailing: OutlinedButton(
+          key: const ValueKey<String>('settings-restore-file'),
+          onPressed: () => _restoreFromFile(context, ref),
+          child: const Text('选择文件'),
+        ),
+      ),
+      SettingRow(
         label: '从备份恢复',
         description: '用最近一次备份覆盖当前设置',
         trailing: OutlinedButton(
@@ -424,6 +434,24 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ref.invalidate(lastBackupAtProvider);
       if (!context.mounted) return;
       _notify(context, '备份已生成');
+    } catch (_) {
+      if (!context.mounted) return;
+      _notify(context, FailureCopy.backupFailed);
+    }
+  }
+
+  Future<void> _restoreFromFile(BuildContext context, WidgetRef ref) async {
+    try {
+      final List<PlatformFile> picked = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: <String>['json'],
+      );
+      final String? path = picked.isEmpty ? null : picked.first.path;
+      if (path == null || !context.mounted) return;
+      await ref.read(settingsRepositoryProvider).restoreBackupFromFile(path);
+      ref.invalidate(lastBackupAtProvider);
+      if (!context.mounted) return;
+      _notify(context, '已从文件恢复');
     } catch (_) {
       if (!context.mounted) return;
       _notify(context, FailureCopy.backupFailed);

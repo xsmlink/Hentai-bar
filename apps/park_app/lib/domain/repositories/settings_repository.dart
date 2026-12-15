@@ -15,6 +15,9 @@ abstract interface class SettingsRepository {
   /// 生成备份并返回备份时间。v1.0 先把内容落在应用私有目录。
   Future<DateTime> createBackup();
 
+  /// 从指定文件恢复（用户自己挑的备份文件）；返回恢复后的设置。
+  Future<AppSettings> restoreBackupFromFile(String path);
+
   /// 从最近一次备份恢复（返回恢复后的设置）。
   Future<AppSettings> restoreBackup();
 
