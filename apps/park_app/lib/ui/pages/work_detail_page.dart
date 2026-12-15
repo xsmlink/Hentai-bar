@@ -22,6 +22,7 @@ class WorkDetailPage extends StatefulWidget {
     this.onOpenGallery,
     this.subscribed = false,
     this.onToggleSubscribe,
+    this.onDownloadChapter,
     this.lastChapterId,
   });
 
@@ -42,6 +43,9 @@ class WorkDetailPage extends StatefulWidget {
   /// 是否已订阅（追更）；由路由层查订阅仓库后传入。
   final bool subscribed;
   final ValueChanged<bool>? onToggleSubscribe;
+
+  /// 下载某一章（漫画有效；小说/视频由上层给提示）。
+  final void Function(WorkDetail detail, Chapter chapter)? onDownloadChapter;
 
   /// 上次读到的章节 id（续读入口）。
   final String? lastChapterId;
@@ -105,6 +109,16 @@ class _WorkDetailPageState extends State<WorkDetailPage> {
         leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: widget.onBack),
         title: const Text('详情'),
         actions: <Widget>[
+          IconButton(
+            key: const ValueKey<String>('detail-download'),
+            tooltip: '下载本章',
+            icon: const Icon(Icons.download_outlined),
+            onPressed: () {
+              final WorkDetail? d = _detail;
+              if (d == null || d.chapters.isEmpty) return;
+              widget.onDownloadChapter?.call(d, d.chapters.first);
+            },
+          ),
           IconButton(
             key: const ValueKey<String>('detail-subscribe'),
             tooltip: widget.subscribed ? '取消订阅' : '订阅追更',

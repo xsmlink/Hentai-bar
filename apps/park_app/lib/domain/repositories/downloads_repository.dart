@@ -11,6 +11,7 @@ abstract interface class DownloadsRepository {
     LibraryEntry entry, {
     required String chapterLabel,
     int totalUnits = 20,
+    String? chapterId,
   });
 
   Future<void> pause(String taskId);

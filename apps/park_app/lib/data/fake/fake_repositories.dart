@@ -189,6 +189,7 @@ class FakeDownloadsRepository implements DownloadsRepository {
     LibraryEntry entry, {
     required String chapterLabel,
     int totalUnits = 20,
+    String? chapterId,
   }) async {
     await _wait(latency);
     _seq += 1;

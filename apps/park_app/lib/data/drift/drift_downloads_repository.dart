@@ -47,13 +47,16 @@ class DriftDownloadsRepository
     LibraryEntry entry, {
     required String chapterLabel,
     int totalUnits = 20,
+    String? chapterId,
   }) {
     return queue.enqueue(
       sourceId: entry.sourceId,
       work: entry.work,
       chapterLabel: chapterLabel,
-      // 章节键：作品 id + 章节标签（源侧真实章节 id 由 P4 的 chapter 方法提供）。
-      chapterKey: '${entry.work.id}|$chapterLabel',
+      // 章节键：源 | 作品 | 章节（下载传输用它反查每页 URL）
+      chapterKey: chapterId == null
+          ? '${entry.sourceId}|${entry.work.id}|$chapterLabel'
+          : '${entry.sourceId}|${entry.work.id}|$chapterId',
       totalUnits: totalUnits,
     );
   }

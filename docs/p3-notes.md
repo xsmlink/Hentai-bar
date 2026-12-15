@@ -300,6 +300,20 @@ CI 的「依赖与静态检查」在跑测试**之前**先 `flutter analyze`，�
 实现：`runtime/source_probe.dart`（纯逻辑，4 条单测）+ 源管理页按钮与结果行（1 条 widget 测试）。
 全套 **189 条**通过。
 
+
+## 3.12 P3-m：真实下载接线（2026-12-15）
+
+之前队列挂的是假传输。这一版把「真实传输」接上：
+
+| 件 | 作用 |
+|---|---|
+| `data/download/chapter_url_resolver.dart` | `chapterKey = src\|work\|chapter` → 用内容会话取该章每页 URL（同章缓存） |
+| `data/download/lazy_transport.dart` | 库先建队列时要 transport，而真实传输依赖「读到索引地址后才有的会话」→ 桥接占位，注入后立刻走真实 HTTP |
+| `main.dart` | 读到索引地址后建 `RoutingContentSession`，用它的解析器注入 `HttpRangeTransport`；同一会话也覆盖给 providers |
+| 详情页 | 新增「下载本章」：解析页数 → 入队（带 chapterId）→ 提示「已加入下载（N 页）」 |
+
+**测试**：3 条详情页流程（收藏/订阅/下载本章）+ 既有 187 条，共 **190 条**全绿。
+
 ## 4. 待确认清单（P3）
 
 | # | 位置 | 默认值 | 理由 |

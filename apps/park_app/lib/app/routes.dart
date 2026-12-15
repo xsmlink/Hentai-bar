@@ -196,6 +196,19 @@ abstract final class ParkRouter {
                   ref.invalidate(recentProvider);
                 },
                 subscribed: subscribed,
+                onDownloadChapter: (WorkDetail d, Chapter c) async {
+                  final int pages = await ref
+                      .read(downloadsProvider.notifier)
+                      .downloadChapter(work.sourceId, d.work, c);
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(SnackBar(
+                      content: Text(pages == 0
+                          ? '这一章没有可下载的图片（小说/视频暂不支持）'
+                          : '已加入下载：${c.title}（$pages 页）'),
+                    ));
+                },
                 onToggleSubscribe: (bool next) async {
                   final SubscriptionsController c =
                       ref.read(subscriptionsProvider.notifier);

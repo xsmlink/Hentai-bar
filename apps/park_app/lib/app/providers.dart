@@ -226,6 +226,26 @@ class DownloadsController extends AsyncNotifier<List<DownloadTask>> {
     );
   }
 
+  /// 下载某一章：先解析这一章的页数，再入队（真实传输按章反查每页 URL）。
+  /// 返回页数；非漫画章节（小说/视频）返回 0，调用方据此给提示。
+  Future<int> downloadChapter(String sourceId, Work work, Chapter chapter) async {
+    final ChapterContent content =
+        await ref.read(contentSessionProvider).loadChapter(sourceId, chapter.id);
+    final int pages = switch (content.payload) {
+      ComicPayload(:final List<ComicPage> pages) => pages.length,
+      _ => 0,
+    };
+    if (pages == 0) return 0;
+    await ref.read(downloadsRepositoryProvider).enqueue(
+          LibraryEntry(sourceId: sourceId, work: work),
+          chapterLabel: chapter.title,
+          totalUnits: pages,
+          chapterId: chapter.id,
+        );
+    await _reload();
+    return pages;
+  }
+
   /// 从最近阅读里取第一部作品，发起一次下载（P3 用假仓库驱动状态）。
   Future<void> startFromRecent() async {
     final DownloadsRepository repo = ref.read(downloadsRepositoryProvider);
