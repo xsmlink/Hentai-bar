@@ -78,19 +78,15 @@ class ImageGalleryPageState extends State<ImageGalleryPage> {
                   minScale: 1,
                   maxScale: 4,
                   child: Center(
-                    // 真实解码在解码器里完成；这里先用占位画面，保证布局与手势可测。
                     child: AspectRatio(
                       aspectRatio: (page.width != null && page.height != null && page.height! > 0)
                           ? page.width! / page.height!
                           : 3 / 4,
-                      child: ColoredBox(
-                        color: colors.surfaceContainerLowest,
-                        child: Center(
-                          child: Text(
-                            '${index + 1}',
-                            style: TextStyle(fontSize: ParkFontSize.display, color: colors.outline),
-                          ),
-                        ),
+                      child: _GalleryImage(
+                        page: page,
+                        index: index,
+                        placeholderColor: colors.surfaceContainerLowest,
+                        placeholderTextColor: colors.outline,
                       ),
                     ),
                   ),
@@ -183,6 +179,92 @@ class ImageGalleryPageState extends State<ImageGalleryPage> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// 看图模式里的一张图：http(s) 直接按 URL 加载（带源给的 headers），
+/// 其它（如演示用的 synthetic://）保持占位；失败给重试。
+class _GalleryImage extends StatefulWidget {
+  const _GalleryImage({
+    required this.page,
+    required this.index,
+    required this.placeholderColor,
+    required this.placeholderTextColor,
+  });
+
+  final ComicPage page;
+  final int index;
+  final Color placeholderColor;
+  final Color placeholderTextColor;
+
+  @override
+  State<_GalleryImage> createState() => _GalleryImageState();
+}
+
+class _GalleryImageState extends State<_GalleryImage> {
+  int _attempt = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final ComicPage page = widget.page;
+    if (!page.url.startsWith('http')) {
+      return ColoredBox(
+        color: widget.placeholderColor,
+        child: Center(
+          child: Text(
+            '${widget.index + 1}',
+            style: TextStyle(
+              fontSize: ParkFontSize.display,
+              color: widget.placeholderTextColor,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final Map<String, String> headers = <String, String>{
+      for (final MapEntry<String, Object?> h
+          in (page.headers ?? const <String, Object?>{}).entries)
+        h.key: '${h.value ?? ''}',
+    };
+
+    return Image.network(
+      page.url,
+      key: ValueKey<String>('gallery-image-${widget.index}-$_attempt'),
+      headers: headers,
+      fit: BoxFit.contain,
+      loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? progress) {
+        if (progress == null) return child;
+        final double? value = progress.expectedTotalBytes == null
+            ? null
+            : progress.cumulativeBytesLoaded / progress.expectedTotalBytes!;
+        return Center(
+          child: SizedBox(
+            width: 32,
+            height: 32,
+            child: CircularProgressIndicator(value: value, strokeWidth: 2),
+          ),
+        );
+      },
+      errorBuilder: (BuildContext context, Object error, StackTrace? stack) {
+        return ColoredBox(
+          color: widget.placeholderColor,
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const Text('这张图没加载出来', style: TextStyle(color: Colors.white70)),
+                ParkSpacing.gapSm,
+                OutlinedButton(
+                  onPressed: () => setState(() => _attempt += 1),
+                  child: const Text('重试'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
