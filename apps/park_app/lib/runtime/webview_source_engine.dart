@@ -66,6 +66,16 @@ class WebViewSourceEngine implements SourceEngine {
     await _eval(_bootstrapJs(_store));
     await _eval(await rootBundle.loadString('assets/venera_adapter.js'));
 
+    // Hentai-Park 格式（Park.register + Park.html/crypto/utils）需要他们自己的运行时（AGPL-3.0），
+    // 当前引擎只跑 Venera ComicSource；这里给明确结论，而不是让用户看到一句 Parse 错。
+    if (!sourceCode.contains('extends ComicSource') && sourceCode.contains('Park.register')) {
+      throw ParkError(
+        ErrorCode.unsupported,
+        '这个源是 HentaiPark 格式（Park.register），当前运行时只支持 Venera 格式。'
+        '见 docs/park-format-sources.md 里的三种接法。',
+        sourceKey: sourceId,
+      );
+    }
     final RegExpMatch? classMatch =
         RegExp(r'class\s+([A-Za-z_$][\w$]*)\s+extends\s+ComicSource\b').firstMatch(sourceCode);
     if (classMatch == null) {
