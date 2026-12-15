@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../domain/models/app_settings.dart';
 import '../../domain/models/failure_copy.dart';
 import '../format/time_format.dart';
+import '../../app/routes.dart';
 import '../tokens/tokens.dart';
 import '../widgets/error_view.dart';
 import '../widgets/section_panel.dart';
@@ -367,6 +368,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   List<Widget> _about(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     return <Widget>[
+      SettingRow(
+        label: '源与插件',
+        description: '安装/卸载源，查看运行日志与访问过的域',
+        trailing: TextButton(
+          key: const ValueKey<String>('settings-sources'),
+          onPressed: () => Navigator.of(context).pushNamed(ParkRoutes.sources),
+          child: const Text('管理'),
+        ),
+      ),
       SettingRow(label: '应用版本', trailing: Text('1.0.0 (P3)', style: theme.textTheme.bodyMedium)),
       SettingRow(label: '源插件协议', trailing: Text('v1（冻结）', style: theme.textTheme.bodyMedium)),
       SettingRow(

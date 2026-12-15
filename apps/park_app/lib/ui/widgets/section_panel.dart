@@ -25,32 +25,47 @@ class SectionPanel extends StatelessWidget {
       content.add(children[i]);
     }
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: ParkRadius.panelBorder,
-        border: Border.fromBorderSide(
-          BorderSide(color: scheme.outlineVariant, width: ParkLayers.hairline),
-        ),
-      ),
-      child: Padding(
-        padding: ParkSpacing.panel,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(title, style: theme.textTheme.titleMedium),
+    // 分组标题在卡片**外面**（对齐 HentaiPark 的设置/我的页：标题 + 一张圆角卡）。
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Padding(
+          padding: EdgeInsets.only(
+            left: ParkSpacing.xs,
+            bottom: ParkSpacing.xs,
+          ),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                ?action,
-              ],
-            ),
-            ParkSpacing.gapSm,
-            ...content,
-          ],
+              ),
+              ?action,
+            ],
+          ),
         ),
-      ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerLow,
+            borderRadius: ParkRadius.panelBorder,
+            border: Border.fromBorderSide(
+              BorderSide(color: scheme.outlineVariant, width: ParkLayers.hairline),
+            ),
+          ),
+          child: Padding(
+            padding: ParkSpacing.panel,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: content,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
