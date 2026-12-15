@@ -28,6 +28,7 @@ class SearchPage extends StatefulWidget {
     this.onOpenHit,
     this.pageSize = 10,
     this.maxHistory = 8,
+    this.onHistoryChanged,
   });
 
   final SearchRepository repository;
@@ -36,6 +37,9 @@ class SearchPage extends StatefulWidget {
   /// 初始搜索历史（持久化由 app 层负责；这里只吃一份内存快照）。
   final List<String> initialHistory;
   final ValueChanged<SearchHit>? onOpenHit;
+
+  /// 搜索历史变化（新词置顶 / 清空）时回调，宿主负责持久化。
+  final ValueChanged<List<String>>? onHistoryChanged;
   final int pageSize;
   final int maxHistory;
 
@@ -121,10 +125,12 @@ class SearchPageState extends State<SearchPage> {
     if (_history.length > widget.maxHistory) {
       _history.removeRange(widget.maxHistory, _history.length);
     }
+    widget.onHistoryChanged?.call(List<String>.unmodifiable(_history));
   }
 
   void _clearHistory() {
     setState(_history.clear);
+    widget.onHistoryChanged?.call(const <String>[]);
   }
 
   void _reset() {

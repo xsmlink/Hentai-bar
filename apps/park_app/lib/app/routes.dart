@@ -93,8 +93,16 @@ abstract final class ParkRouter {
     if (path == ParkRoutes.search) {
       return _parkPage(
         Consumer(builder: (BuildContext context, WidgetRef ref, Widget? _) {
+          final AppSettings settings =
+              ref.watch(settingsProvider).valueOrNull ?? const AppSettings();
           return SearchPage(
             repository: ref.watch(searchRepositoryProvider),
+            initialHistory: settings.searchHistory,
+            onHistoryChanged: (List<String> history) {
+              ref.read(settingsProvider.notifier).apply(
+                    (AppSettings s) => s.copyWith(searchHistory: history),
+                  );
+            },
             onOpenHit: (SearchHit hit) {
               Navigator.of(context).pushNamed(ParkRoutes.work(hit.sourceId, hit.work.id));
             },

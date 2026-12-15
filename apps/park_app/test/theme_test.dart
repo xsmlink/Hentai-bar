@@ -88,6 +88,19 @@ void main() {
     expect(settings.readerLineHeight, inInclusiveRange(1.7, 1.9));
   });
 
+  test('搜索历史：JSON 往返、去重、上限 20', () {
+    final AppSettings s = const AppSettings()
+        .copyWith(searchHistory: <String>['a', 'b', 'a', 'c']);
+    final AppSettings back = AppSettings.fromJson(s.toJson());
+    expect(back.searchHistory, <String>['a', 'b', 'c'], reason: '解析时去重');
+
+    final List<String> many = <String>[for (int i = 0; i < 30; i++) 'q$i'];
+    final AppSettings capped =
+        AppSettings.fromJson(<String, Object?>{'searchHistory': many});
+    expect(capped.searchHistory.length, 20);
+    expect(capped.searchHistory.first, 'q0');
+  });
+
   test('设置 JSON 往返与容错', () {
     const AppSettings settings = AppSettings(
       accent: AccentId.moss,

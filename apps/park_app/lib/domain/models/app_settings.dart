@@ -41,6 +41,7 @@ class AppSettings {
     this.incognito = false,
     this.autoCheckUpdates = true,
     this.catalogIndexUrl = '',
+    this.searchHistory = const <String>[],
     this.accent = AccentId.indigo,
     this.fontSize = FontSizePreset.standard,
     this.density = DensityLevel.standard,
@@ -62,6 +63,11 @@ class AppSettings {
 
   /// 源目录索引地址（空 = 没有源；App 不再自带源）。
   final String catalogIndexUrl;
+
+  /// 最近搜索过的词（新→旧，最多 20 条）。
+  final List<String> searchHistory;
+
+  static const int kMaxSearchHistory = 20;
   final AccentId accent;
   final FontSizePreset fontSize;
   final DensityLevel density;
@@ -87,6 +93,7 @@ class AppSettings {
     bool? incognito,
     bool? autoCheckUpdates,
     String? catalogIndexUrl,
+    List<String>? searchHistory,
     AccentId? accent,
     FontSizePreset? fontSize,
     DensityLevel? density,
@@ -102,6 +109,7 @@ class AppSettings {
       incognito: incognito ?? this.incognito,
       autoCheckUpdates: autoCheckUpdates ?? this.autoCheckUpdates,
       catalogIndexUrl: catalogIndexUrl ?? this.catalogIndexUrl,
+      searchHistory: searchHistory ?? this.searchHistory,
       accent: accent ?? this.accent,
       fontSize: fontSize ?? this.fontSize,
       density: density ?? this.density,
@@ -120,6 +128,7 @@ class AppSettings {
         'incognito': incognito,
         'autoCheckUpdates': autoCheckUpdates,
         'catalogIndexUrl': catalogIndexUrl,
+        'searchHistory': searchHistory,
         'accent': accent.name,
         'fontSize': fontSize.name,
         'density': density.name,
@@ -150,6 +159,7 @@ class AppSettings {
           json['autoCheckUpdates'] as bool? ?? fallback.autoCheckUpdates,
       catalogIndexUrl:
           (json['catalogIndexUrl'] as String?)?.trim() ?? fallback.catalogIndexUrl,
+      searchHistory: _clampHistory(json['searchHistory']),
       readerLineHeight: _clampLineHeight(json['readerLineHeight']),
       concurrency: _clampInt(
           json['concurrency'], kConcurrencyChoices.first,
@@ -212,4 +222,17 @@ T _enumByName<T extends Enum>(List<T> values, Object? raw, T fallback) {
     if (value.name == raw) return value;
   }
   return fallback;
+}
+
+List<String> _clampHistory(Object? raw) {
+  if (raw is! List) return const <String>[];
+  final List<String> out = <String>[];
+  for (final Object? item in raw) {
+    if (item is! String) continue;
+    final String q = item.trim();
+    if (q.isEmpty || out.contains(q)) continue;
+    out.add(q);
+    if (out.length >= AppSettings.kMaxSearchHistory) break;
+  }
+  return out;
 }
