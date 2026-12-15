@@ -3,10 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../domain/models/download_task.dart';
-import '../../domain/models/failure_copy.dart';
 import '../format/time_format.dart';
 import '../tokens/tokens.dart';
-import '../widgets/empty_state.dart';
+import '../widgets/park_empty_state.dart';
 import '../widgets/error_view.dart';
 import '../widgets/reveal_in.dart';
 import '../widgets/section_panel.dart';
@@ -63,9 +62,10 @@ class _DownloadsBody extends ConsumerWidget {
         .toList(growable: false);
 
     if (tasks.isEmpty) {
-      return EmptyState(
+      return ParkEmptyState(
         icon: Icons.download_outlined,
-        message: FailureCopy.emptyDownloads,
+        title: '还没有下载',
+        hint: '在作品详情点「下载本章」，任务会出现在这里',
         actionLabel: '发起下载',
         onAction: controller.startFromRecent,
       );

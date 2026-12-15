@@ -9,7 +9,7 @@ import '../widgets/discover_ranking_list.dart';
 import '../widgets/discover_search_bar.dart';
 import '../widgets/discover_skeleton.dart';
 import '../widgets/discover_update_grid.dart';
-import '../widgets/empty_state.dart';
+import '../widgets/park_empty_state.dart';
 import '../widgets/error_view.dart';
 import '../widgets/skeleton.dart';
 
@@ -100,10 +100,11 @@ class DiscoveryPageState extends State<DiscoveryPage> {
           final DiscoveryFeed? feed = snapshot.data;
           if (feed == null || feed.isEmpty) {
             // App 不再带演示作品：没装源时直接告诉用户去哪儿装
-            return EmptyState(
+            return ParkEmptyState(
               key: const ValueKey<String>('discovery-empty'),
               icon: Icons.explore_outlined,
-              message: '还没有内容。去「我的 → 站点」填源索引地址，再安装几个源。',
+              title: '还没有内容',
+              hint: '去「我的 → 站点」填源索引地址，再安装几个源',
               actionLabel: DiscoveryCopy.emptyAction,
               onAction: _reload,
             );

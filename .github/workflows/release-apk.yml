@@ -49,6 +49,16 @@ jobs:
             --build-name="$BUILD_NAME" \
             --build-number="${{ github.run_number }}" \
             "${ARGS[@]}"
+      # 自检：把 versionName / versionCode / 证书指纹打到日志里。
+      # 这样每次出包都能确认「签名没变、版本号递增」，不用等装的时候才发现。
+      - name: 校验 APK 版本与签名
+        run: |
+          set -euo pipefail
+          APK=apps/park_app/build/app/outputs/flutter-apk/app-release.apk
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
+          "$AAPT2" dump badging "$APK" | grep -E "^package:" || true
+          keytool -printcert -jarfile "$APK" | grep -E "SHA256:|Owner:" || true
+
       - uses: actions/upload-artifact@v4
         with:
           name: park-app-release

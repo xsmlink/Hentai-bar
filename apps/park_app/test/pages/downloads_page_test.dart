@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:park_app/data/fake/fake_repositories.dart';
-import 'package:park_app/domain/models/failure_copy.dart';
 import 'package:park_app/ui/pages/downloads_page.dart';
 
 import '../support/harness.dart';
@@ -75,6 +74,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text(FailureCopy.emptyDownloads), findsOneWidget);
+    expect(find.text('还没有下载'), findsOneWidget);
   });
 }
