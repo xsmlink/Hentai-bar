@@ -10,9 +10,10 @@ import 'package:park_app/domain/models/catalog_source.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('index.json 条目形状 {name,url,key,version} 全部可解析；坏条目跳过不整体失败', () {
+  test('仓库里的 Venera 源清单形状 {name,url,key,version} 可解析；坏条目跳过', () {
+    // App 不再自带源：清单在仓库 sources/venera/index.json，由用户自行添加
     final List<Object?> raw = jsonDecode(
-      File('assets/venera_index.json').readAsStringSync(),
+      File('../../sources/venera/index.json').readAsStringSync(),
     ) as List<Object?>;
     final List<CatalogSource> sources = <CatalogSource>[
       for (final Object? e in raw)
@@ -30,6 +31,17 @@ void main() {
     expect(CatalogSource.fromJson(<String, Object?>{'key': '', 'name': 'x', 'url': 'u'}), isNull);
   });
 
+  test('没填索引地址 → 空目录（App 不再自带任何源）', () async {
+    final Directory tmp = Directory.systemTemp.createTempSync('park-cat-');
+    addTearDown(() => tmp.deleteSync(recursive: true));
+    final HttpCatalogRepository repo = HttpCatalogRepository(
+      indexUrl: '',
+      scriptsDir: tmp,
+      httpClient: _FakeHttpClient(script: ''),
+    );
+    expect(await repo.all(), isEmpty);
+  });
+
   test('安装：经注入的 HTTP 客户端下载源脚本 → 校验 → 落盘 → 标记已安装', () async {
     final Directory tmp = Directory.systemTemp.createTempSync('park-cat-');
     addTearDown(() => tmp.deleteSync(recursive: true));
@@ -40,7 +52,7 @@ void main() {
       scriptsDir: tmp,
       httpClient: http,
     );
-    final List<CatalogSource> before = await repo.all(); // 网络失败 → 打包快照
+    final List<CatalogSource> before = await repo.all();
     final CatalogSource lrr = before.firstWhere((CatalogSource s) => s.name == 'Lanraragi');
     expect(lrr.installed, isFalse);
 
@@ -74,18 +86,21 @@ void main() {
   });
 }
 
-/// 假 HTTP 客户端：所有 GET 都返回固定脚本（索引请求故意失败，逼它走离线快照）。
+/// 假 HTTP 客户端：index.json 返回一条目录，其它 URL 返回脚本。
 class _FakeHttpClient implements HttpClient {
   _FakeHttpClient({required this.script});
   final String script;
   final List<String> requestedUrls = <String>[];
+
+  static const String _indexBody =
+      '[{"name":"Lanraragi","url":"https://example.invalid/lanraragi.js","key":"lanraragi","version":"1.0.0"}]';
 
   @override
   Future<HttpClientRequest> getUrl(Uri url) async {
     requestedUrls.add(url.toString());
     final _FakeRequest req = _FakeRequest(
       url.path.endsWith('index.json')
-          ? _FakeResponse(503, '')
+          ? _FakeResponse(200, _indexBody)
           : _FakeResponse(200, script),
     );
     return req;

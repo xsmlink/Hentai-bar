@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/services.dart' show rootBundle;
 
 import '../../domain/models/catalog_source.dart';
 import '../../domain/repositories/catalog_repository.dart';
@@ -31,16 +30,18 @@ class HttpCatalogRepository implements CatalogRepository {
   Future<List<CatalogSource>> all() async {
     if (_cache != null) return _markInstalled(_cache!);
     await Future<void>.delayed(latency);
-    List<Object?> raw;
-    // 索引地址为空（未用 --dart-define 注入）时直接用打包快照，不发请求。
+    // App 不再自带源：没填索引地址就是空目录，由用户在「源与插件」里自行添加。
     if (indexUrl.trim().isEmpty) {
-      raw = await _localSnapshot();
-    } else {
-      try {
-        raw = await _fetchIndex();
-      } catch (_) {
-        raw = await _localSnapshot();
-      }
+      _cache = const <CatalogSource>[];
+      return const <CatalogSource>[];
+    }
+    final List<Object?> raw;
+    try {
+      raw = await _fetchIndex();
+    } catch (_) {
+      // 网络失败不退回任何“自带源”，只给空目录（页面可重试）
+      _cache = const <CatalogSource>[];
+      return const <CatalogSource>[];
     }
     final List<CatalogSource> sources = <CatalogSource>[
       for (final Object? e in raw)
@@ -73,12 +74,6 @@ class HttpCatalogRepository implements CatalogRepository {
     final Object? decoded = jsonDecode(body);
     if (decoded is! List) throw const FormatException('index.json is not an array');
     return decoded;
-  }
-
-  Future<List<Object?>> _localSnapshot() async {
-    final String body = await rootBundle.loadString('assets/venera_index.json');
-    final Object? decoded = jsonDecode(body);
-    return decoded is List ? decoded : const <Object?>[];
   }
 
   @override

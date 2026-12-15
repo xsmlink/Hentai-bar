@@ -126,6 +126,12 @@ final FutureProvider<List<String>> groupsProvider =
 final StateProvider<String?> shelfGroupFilterProvider =
     StateProvider<String?>((Ref ref) => null);
 
+/// 收藏页排序：最近阅读 / 标题。默认最近。
+enum ShelfSort { recent, title }
+
+final StateProvider<ShelfSort> shelfSortProvider =
+    StateProvider<ShelfSort>((Ref ref) => ShelfSort.recent);
+
 /// 收藏页的「全部域」筛选（null = 全部媒体类型）。
 final StateProvider<MediaKind?> shelfMediaKindProvider =
     StateProvider<MediaKind?>((Ref ref) => null);

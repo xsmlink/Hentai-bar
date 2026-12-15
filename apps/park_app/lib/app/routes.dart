@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:park_protocol/park_protocol.dart';
 
+import '../domain/models/app_settings.dart';
 import '../domain/models/content_session.dart';
 import '../domain/models/library_entry.dart';
 import '../domain/models/search_result.dart';
@@ -108,6 +109,13 @@ abstract final class ParkRouter {
           return SourcesPage(
             repository: ref.watch(catalogRepositoryProvider),
             diagnostics: ref.watch(sourceDiagnosticsProvider),
+            indexUrl: ref.watch(catalogIndexUrlProvider),
+            onSetIndex: (String url) async {
+              await ref.read(settingsProvider.notifier).apply(
+                    (AppSettings s) => s.copyWith(catalogIndexUrl: url),
+                  );
+              ref.read(catalogIndexUrlProvider.notifier).state = url;
+            },
           );
         }),
         routeSettings,

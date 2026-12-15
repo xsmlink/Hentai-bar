@@ -12,12 +12,22 @@ import '../widgets/error_view.dart';
 ///
 /// 对应 Hentai-Park「我的 → 站点」；数据是真实索引，不是虚构种子。
 class SourcesPage extends StatefulWidget {
-  const SourcesPage({super.key, required this.repository, this.diagnostics});
+  const SourcesPage({
+    super.key,
+    required this.repository,
+    this.diagnostics,
+    this.indexUrl = '',
+    this.onSetIndex,
+  });
 
   final CatalogRepository repository;
 
   /// 运行时诊断（可空：测试/离线只列目录）。
   final SourceDiagnostics? diagnostics;
+
+  /// 当前源索引地址（空 = 还没配置，App 不再自带源）。
+  final String indexUrl;
+  final Future<void> Function(String url)? onSetIndex;
 
   @override
   State<SourcesPage> createState() => _SourcesPageState();
@@ -92,10 +102,53 @@ class _SourcesPageState extends State<SourcesPage> {
     await _load();
   }
 
+  Future<void> _editIndex(BuildContext context) async {
+    final TextEditingController controller =
+        TextEditingController(text: widget.indexUrl);
+    final String? next = await showDialog<String>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text('源索引地址'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            const Text('填一个返回源清单（JSON 数组）的地址；留空 = 不加载任何源。'),
+            TextField(
+              controller: controller,
+              autofocus: true,
+              keyboardType: TextInputType.url,
+              decoration: const InputDecoration(hintText: '粘贴源清单地址'),
+            ),
+          ],
+        ),
+        actions: <Widget>[
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('取消')),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
+            child: const Text('保存'),
+          ),
+        ],
+      ),
+    );
+    if (next == null) return;
+    await widget.onSetIndex?.call(next);
+    await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('源与插件')),
+      appBar: AppBar(
+        title: const Text('源与插件'),
+        actions: <Widget>[
+          IconButton(
+            key: const ValueKey<String>('sources-index'),
+            tooltip: '源索引地址',
+            icon: const Icon(Icons.link),
+            onPressed: () => _editIndex(context),
+          ),
+        ],
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _failed
@@ -103,9 +156,23 @@ class _SourcesPageState extends State<SourcesPage> {
               : RefreshIndicator(
                   onRefresh: _load,
                   child: (_sources ?? const <CatalogSource>[]).isEmpty
-                      ? ListView(children: const <Widget>[
-                          EmptyState(icon: Icons.extension_outlined, message: '源目录是空的'),
-                        ])
+                      ? ListView(
+                          children: <Widget>[
+                            EmptyState(
+                              icon: Icons.extension_outlined,
+                              message: widget.indexUrl.isEmpty
+                                  ? '还没有源索引。填一个索引地址，就能自己挑源安装。'
+                                  : '索引里暂时没有源，检查地址或稍后重试。',
+                            ),
+                            Center(
+                              child: FilledButton.tonal(
+                                key: const ValueKey<String>('sources-add-index'),
+                                onPressed: () => _editIndex(context),
+                                child: Text(widget.indexUrl.isEmpty ? '添加源索引' : '修改索引地址'),
+                              ),
+                            ),
+                          ],
+                        )
                       : ListView.separated(
                           physics: const AlwaysScrollableScrollPhysics(),
                           padding: ParkSpacing.page,

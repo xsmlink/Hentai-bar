@@ -39,6 +39,5 @@ flutter:
   uses-material-design: true
   assets:
     # 用户源索引的离线快照（网络不可达时发现页仍有源可装）
-    - assets/venera_index.json
     # Venera 源适配器（JS 侧，装进 WebView 运行时）
     - assets/venera_adapter.js

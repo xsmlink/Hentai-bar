@@ -84,7 +84,9 @@ final Provider<String?> scriptsDirProvider = Provider<String?>((Ref ref) => null
 ///
 /// 默认空串 = 不联网，直接用打包的离线快照（测试与首装都走这条路），
 /// 不要用「未覆盖就抛异常」的哨兵：任何没覆盖它的测试/预览一进源页就崩。
-final Provider<String> catalogIndexUrlProvider = Provider<String>((Ref ref) => '');
+/// 源目录索引地址：默认空（**App 不再自带源**）；用户在「源与插件」里填写，
+/// 或构建时用 `--dart-define=PARK_CATALOG_INDEX=...` 预置。
+final StateProvider<String> catalogIndexUrlProvider = StateProvider<String>((Ref ref) => '');
 
 /// 订阅（追更）仓库；drift 版在 main.dart 覆盖。
 final Provider<SubscriptionsRepository> subscriptionsRepositoryProvider =

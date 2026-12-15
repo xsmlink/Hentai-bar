@@ -1,0 +1,614 @@
+[
+  {
+    "name": "AnimeTrace",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/anime_trace.js",
+    "key": "anime_trace",
+    "version": "0.0.4"
+  },
+  {
+    "name": "ASMR Gay",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/asmrgay.js",
+    "key": "asmrgay",
+    "version": "0.0.4"
+  },
+  {
+    "name": "ASMRHoney",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/asmrhoney.js",
+    "key": "asmrhoney",
+    "version": "0.0.5"
+  },
+  {
+    "name": "ASMR Moon",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/asmrmoon.js",
+    "key": "asmrmoon",
+    "version": "0.0.4"
+  },
+  {
+    "name": "123AV",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/av123.js",
+    "key": "av123",
+    "version": "0.0.15"
+  },
+  {
+    "name": "AVScan",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/avscan.js",
+    "key": "avscan",
+    "version": "0.0.4"
+  },
+  {
+    "name": "百度",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/baidu.js",
+    "key": "baidu",
+    "version": "0.0.8"
+  },
+  {
+    "name": "色文网",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/book18.js",
+    "key": "book18",
+    "version": "0.0.12"
+  },
+  {
+    "name": "CAM4",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/cam4.js",
+    "key": "cam4",
+    "version": "0.0.10"
+  },
+  {
+    "name": "CamwhoresBay 亚洲录播",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/camwhoresbay_recording.js",
+    "key": "camwhoresbay_recording",
+    "version": "0.0.6"
+  },
+  {
+    "name": "CA情色小说",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/canovel.js",
+    "key": "canovel",
+    "version": "0.0.10"
+  },
+  {
+    "name": "DLsite",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/catalog-dlsite.js",
+    "key": "catalog-dlsite",
+    "version": "0.0.8"
+  },
+  {
+    "name": "FANZA",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/catalog-fanza.js",
+    "key": "catalog-fanza",
+    "version": "0.0.12"
+  },
+  {
+    "name": "FC2",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/catalog-fc2.js",
+    "key": "catalog-fc2",
+    "version": "0.0.12"
+  },
+  {
+    "name": "JavMenu",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/catalog-javmenu.js",
+    "key": "catalog-javmenu",
+    "version": "0.0.7"
+  },
+  {
+    "name": "MGStage",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/catalog-mgs.js",
+    "key": "catalog-mgs",
+    "version": "0.0.9"
+  },
+  {
+    "name": "无码厂商",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/catalog-studios.js",
+    "key": "catalog-studios",
+    "version": "0.0.13"
+  },
+  {
+    "name": "虎之穴",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/catalog-toranoana.js",
+    "key": "catalog-toranoana",
+    "version": "0.0.6"
+  },
+  {
+    "name": "Character Tavern",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/character_tavern.js",
+    "key": "character_tavern",
+    "version": "0.0.4"
+  },
+  {
+    "name": "Chub AI",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/chub.js",
+    "key": "chub",
+    "version": "2.0"
+  },
+  {
+    "name": "禁忌书屋",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/cool18.js",
+    "key": "cool18",
+    "version": "0.0.11"
+  },
+  {
+    "name": "cosplaytele",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/cosplaytele.js",
+    "key": "cosplaytele",
+    "version": "0.0.7"
+  },
+  {
+    "name": "次元茶馆",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/cycg.js",
+    "key": "cycg",
+    "version": "0.0.14"
+  },
+  {
+    "name": "rating:",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/danbooru.js",
+    "key": "danbooru",
+    "version": "0.0.9"
+  },
+  {
+    "name": "91短剧",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/drama91.js",
+    "key": "drama91",
+    "version": "0.0.13"
+  },
+  {
+    "name": "E-Hentai",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/ehentai.js",
+    "key": "ehentai",
+    "version": "0.0.24"
+  },
+  {
+    "name": "E-Hentai",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/ehentai_reverse.js",
+    "key": "ehentai_reverse",
+    "version": "0.0.5"
+  },
+  {
+    "name": "Eporner",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/eporner.js",
+    "key": "eporner",
+    "version": "0.0.12"
+  },
+  {
+    "name": "EroASMR",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/eroasmr.js",
+    "key": "eroasmr",
+    "version": "0.0.4"
+  },
+  {
+    "name": "pixivFANBOX",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/fanbox.js",
+    "key": "fanbox",
+    "version": "0.0.8"
+  },
+  {
+    "name": "Fansly",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/fansly.js",
+    "key": "fansly",
+    "version": "0.0.14"
+  },
+  {
+    "name": "feed51cg",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/feed51cg.js",
+    "key": "feed51cg",
+    "version": "0.0.11"
+  },
+  {
+    "name": "feedheiliao",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/feedheiliao.js",
+    "key": "feedheiliao",
+    "version": "0.0.11"
+  },
+  {
+    "name": "feedmrds",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/feedmrds.js",
+    "key": "feedmrds",
+    "version": "0.0.11"
+  },
+  {
+    "name": "Fyptt",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/fyptt.js",
+    "key": "fyptt",
+    "version": "0.0.8"
+  },
+  {
+    "name": "GalgameX",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/galgamex.js",
+    "key": "galgamex",
+    "version": "0.0.17"
+  },
+  {
+    "name": "Gamcore",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/gamcore.js",
+    "key": "gamcore",
+    "version": "0.0.3"
+  },
+  {
+    "name": "Gelbooru",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/gelbooru.js",
+    "key": "gelbooru",
+    "version": "0.0.12"
+  },
+  {
+    "name": "谷歌智能镜头",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/google_lens.js",
+    "key": "google_lens",
+    "version": "0.0.10"
+  },
+  {
+    "name": "Hanime.tv",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/hanime.js",
+    "key": "hanime",
+    "version": "0.0.11"
+  },
+  {
+    "name": "Hanime1",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/hanime1.js",
+    "key": "hanime1",
+    "version": "0.0.12"
+  },
+  {
+    "name": "Hentai ASMR",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/hentaiasmr.js",
+    "key": "hentaiasmr",
+    "version": "0.0.5"
+  },
+  {
+    "name": "HentaiHaven",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/hentaihaven.js",
+    "key": "hentaihaven",
+    "version": "0.0.6"
+  },
+  {
+    "name": "黄豆短剧",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/huangdou.js",
+    "key": "huangdou",
+    "version": "0.0.13"
+  },
+  {
+    "name": "黄果短剧",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/huangguo.js",
+    "key": "huangguo",
+    "version": "0.0.16"
+  },
+  {
+    "name": "IQDB",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/iqdb.js",
+    "key": "iqdb",
+    "version": "0.0.4"
+  },
+  {
+    "name": "itch.io",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/itchio.js",
+    "key": "itchio",
+    "version": "0.0.5"
+  },
+  {
+    "name": "Iwara",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/iwara.js",
+    "key": "iwara",
+    "version": "0.0.7"
+  },
+  {
+    "name": "iXXX",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/ixxx.js",
+    "key": "ixxx",
+    "version": "0.0.20"
+  },
+  {
+    "name": "JableTV",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/jable.js",
+    "key": "jable",
+    "version": "0.0.10"
+  },
+  {
+    "name": "JASMR",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/jasmr.js",
+    "key": "jasmr",
+    "version": "0.0.3"
+  },
+  {
+    "name": "禁漫天堂",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/jm.js",
+    "key": "jm",
+    "version": "0.0.17"
+  },
+  {
+    "name": "KoreanBJ.club 录播",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/koreanbj_recording.js",
+    "key": "koreanbj_recording",
+    "version": "0.0.9"
+  },
+  {
+    "name": "鲲 Galgame",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/kungal.js",
+    "key": "kungal",
+    "version": "0.0.11"
+  },
+  {
+    "name": "Literotica",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/literotica.js",
+    "key": "literotica",
+    "version": "0.0.12"
+  },
+  {
+    "name": "Literotica Audio",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/literotica_audio.js",
+    "key": "literotica_audio",
+    "version": "0.0.3"
+  },
+  {
+    "name": "Lush Stories",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/lushstories.js",
+    "key": "lushstories",
+    "version": "0.0.9"
+  },
+  {
+    "name": "JavBus",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/metadata-javbus.js",
+    "key": "metadata-javbus",
+    "version": "0.0.4"
+  },
+  {
+    "name": "JavDB",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/metadata-javdb.js",
+    "key": "metadata-javdb",
+    "version": "0.0.5"
+  },
+  {
+    "name": "MissAV",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/missav.js",
+    "key": "missav",
+    "version": "0.0.15"
+  },
+  {
+    "name": "myfans.jp",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/myfans.js",
+    "key": "myfans",
+    "version": "0.0.13"
+  },
+  {
+    "name": "nhentai",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/nhentai.js",
+    "key": "nhentai",
+    "version": "0.0.14"
+  },
+  {
+    "name": "nudecosplay",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/nudecosplay.js",
+    "key": "nudecosplay",
+    "version": "0.0.7"
+  },
+  {
+    "name": "哔咔漫画",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/pica.js",
+    "key": "pica",
+    "version": "0.0.16"
+  },
+  {
+    "name": "Cosplay",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/pixibb.js",
+    "key": "pixibb",
+    "version": "0.0.9"
+  },
+  {
+    "name": "Pixiv",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/pixiv.js",
+    "key": "pixiv",
+    "version": "0.0.15"
+  },
+  {
+    "name": "PopkonTV 录播",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/popkontv_recording.js",
+    "key": "popkontv_recording",
+    "version": "0.0.6"
+  },
+  {
+    "name": "PopkonTV 短视频",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/popkontv_shortvideo.js",
+    "key": "popkontv_shortvideo",
+    "version": "0.0.6"
+  },
+  {
+    "name": "91视频",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/porn91.js",
+    "key": "porn91",
+    "version": "0.0.16"
+  },
+  {
+    "name": "Pornhub",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/pornhub.js",
+    "key": "pornhub",
+    "version": "0.0.14"
+  },
+  {
+    "name": "PornPics",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/pornpics.js",
+    "key": "pornpics",
+    "version": "0.0.12"
+  },
+  {
+    "name": "红迪",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/reddit.js",
+    "key": "reddit",
+    "version": "0.0.17"
+  },
+  {
+    "name": "RedGifs",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/redgifs.js",
+    "key": "redgifs",
+    "version": "0.0.6"
+  },
+  {
+    "name": "RisuRealm",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/risu_realm.js",
+    "key": "risu_realm",
+    "version": "0.0.5"
+  },
+  {
+    "name": "肉视频短剧",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/rouvideo-drama.js",
+    "key": "rouvideo-drama",
+    "version": "0.0.3"
+  },
+  {
+    "name": "肉视频",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/rouvideo.js",
+    "key": "rouvideo",
+    "version": "0.0.3"
+  },
+  {
+    "name": "Rule34Video",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/rule34video.js",
+    "key": "rule34video",
+    "version": "0.0.12"
+  },
+  {
+    "name": "Pornhub Shorties",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/shorties.js",
+    "key": "shorties",
+    "version": "0.0.10"
+  },
+  {
+    "name": "睡时游戏站",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/shuishi.js",
+    "key": "shuishi",
+    "version": "0.0.2"
+  },
+  {
+    "name": "SinParty",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/sinparty.js",
+    "key": "sinparty",
+    "version": "0.0.7"
+  },
+  {
+    "name": "SOOP",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/soop.js",
+    "key": "soop",
+    "version": "0.0.7"
+  },
+  {
+    "name": "soop_recording",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/soop_recording.js",
+    "key": "soop_recording",
+    "version": "0.0.8"
+  },
+  {
+    "name": "soop_shortvideo",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/soop_shortvideo.js",
+    "key": "soop_shortvideo",
+    "version": "0.0.8"
+  },
+  {
+    "name": "SpankBang",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/spankbang.js",
+    "key": "spankbang",
+    "version": "0.0.14"
+  },
+  {
+    "name": "StoriesOnline",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/storiesonline.js",
+    "key": "storiesonline",
+    "version": "0.0.9"
+  },
+  {
+    "name": "69成人小说网",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/story69.js",
+    "key": "story69",
+    "version": "0.0.9"
+  },
+  {
+    "name": "Stripchat 亚洲直播",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/stripchat_asia.js",
+    "key": "stripchat_asia",
+    "version": "0.0.8"
+  },
+  {
+    "name": "SupJav",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/supjav.js",
+    "key": "supjav",
+    "version": "0.0.13"
+  },
+  {
+    "name": "SWAG 短视频",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/swag_shortvideo.js",
+    "key": "swag_shortvideo",
+    "version": "0.0.7"
+  },
+  {
+    "name": "Telegram",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/telegram.js",
+    "key": "telegram",
+    "version": "6.1.1"
+  },
+  {
+    "name": "Thumbzilla",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/thumbzilla.js",
+    "key": "thumbzilla",
+    "version": "0.0.12"
+  },
+  {
+    "name": "Tik.porn",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/tikporn.js",
+    "key": "tikporn",
+    "version": "0.0.11"
+  },
+  {
+    "name": "trace.moe",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/trace_moe.js",
+    "key": "trace_moe",
+    "version": "0.0.5"
+  },
+  {
+    "name": "TubeSafari",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/tubesafari.js",
+    "key": "tubesafari",
+    "version": "0.0.11"
+  },
+  {
+    "name": "绅士漫画",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/wnacg.js",
+    "key": "wnacg",
+    "version": "0.0.9"
+  },
+  {
+    "name": "推特（X）",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/x.js",
+    "key": "x",
+    "version": "0.0.28"
+  },
+  {
+    "name": "xHamster",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/xhamster.js",
+    "key": "xhamster",
+    "version": "0.0.4"
+  },
+  {
+    "name": "xiuren",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/xiuren.js",
+    "key": "xiuren",
+    "version": "0.0.9"
+  },
+  {
+    "name": "XloveCam",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/xlovecam.js",
+    "key": "xlovecam",
+    "version": "0.0.9"
+  },
+  {
+    "name": "XVideos",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/xvideos.js",
+    "key": "xvideos",
+    "version": "0.0.13"
+  },
+  {
+    "name": "yande.re",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/yandere.js",
+    "key": "yandere",
+    "version": "0.0.11"
+  },
+  {
+    "name": "Yandex",
+    "url": "https://raw.githubusercontent.com/twobirdsfly/Hentai-Park/main/assets/sources/yandex.js",
+    "key": "yandex",
+    "version": "0.0.3"
+  }
+]

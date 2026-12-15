@@ -9,6 +9,7 @@ import 'app/repository_providers.dart';
 import 'data/download/download_transport.dart';
 import 'data/drift/drift_subscriptions_repository.dart';
 import 'data/drift/park_data_repositories.dart';
+import 'domain/models/app_settings.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,6 +17,18 @@ Future<void> main() async {
   // 启动即打开真库：目录来自平台（应用私有目录，不依赖外部存储权限）。
   // 打不开（极少数损坏）时退回内存库，App 仍可用，只是本次不持久化。
   final ParkDataRepositories? data = await _openRepositories();
+  // 源索引地址来自用户设置（App 不再自带源）；被 --dart-define 预置时以设置优先。
+  String indexUrl = const String.fromEnvironment('PARK_CATALOG_INDEX', defaultValue: '');
+  if (data != null) {
+    try {
+      final AppSettings settings = await data.settings.load();
+      if (settings.catalogIndexUrl.trim().isNotEmpty) {
+        indexUrl = settings.catalogIndexUrl.trim();
+      }
+    } catch (_) {
+      // 读设置失败就用 dart-define / 空
+    }
+  }
 
   runApp(
     ProviderScope(
@@ -32,11 +45,9 @@ Future<void> main() async {
         ],
         // 源脚本目录即使回退内存库也要有（否则装源写到临时目录，重启即丢）
         if (_scriptsDir != null) scriptsDirProvider.overrideWithValue(_scriptsDir!),
-        // 用户的源索引地址用 --dart-define=PARK_CATALOG_INDEX=... 注入（构建参数，不进源码）。
-        // 没注入时为空字符串 → 仓库直接用打包的离线快照，壳代码里不出现任何域名（SPEC 18.2）。
-        catalogIndexUrlProvider.overrideWithValue(
-          const String.fromEnvironment('PARK_CATALOG_INDEX', defaultValue: ''),
-        ),
+        // 源索引地址：默认空（App 不再自带源，仓库里也不放域名）。
+        // 用户在「源与插件」里填，或构建时 --dart-define=PARK_CATALOG_INDEX=... 预置。
+        catalogIndexUrlProvider.overrideWith((Ref ref) => indexUrl),
       ],
       child: const ParkApp(),
     ),

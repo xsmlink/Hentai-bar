@@ -7,10 +7,12 @@ import '../../app/routes.dart';
 import '../../domain/models/catalog_source.dart';
 import '../../domain/models/subscription.dart';
 import 'history_page.dart';
+import 'settings_page.dart';
 import 'subscriptions_page.dart';
 import '../../domain/models/failure_copy.dart';
 import '../../domain/models/library_entry.dart';
 import '../../domain/models/view_options.dart';
+import '../../domain/shelf_sort.dart';
 import '../tokens/tokens.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/error_view.dart';
@@ -34,6 +36,25 @@ class ShelfPage extends ConsumerWidget {
           titleSpacing: ParkSpacing.lg,
           title: const _ShelfTitleTabs(),
           actions: <Widget>[
+            // Aa：直接进「阅读」设置（字号/行距），对齐 HentaiPark 的字体快捷键
+            TextButton(
+              key: const ValueKey<String>('shelf-font'),
+              onPressed: () => Navigator.of(context)
+                  .pushNamed(ParkRoutes.settingsSection(SettingsSection.reading)),
+              child: const Text('Aa'),
+            ),
+            PopupMenuButton<ShelfSort>(
+              key: const ValueKey<String>('shelf-sort'),
+              tooltip: '排序',
+              icon: const Icon(Icons.sort),
+              initialValue: ref.watch(shelfSortProvider),
+              onSelected: (ShelfSort next) =>
+                  ref.read(shelfSortProvider.notifier).state = next,
+              itemBuilder: (BuildContext context) => const <PopupMenuEntry<ShelfSort>>[
+                PopupMenuItem<ShelfSort>(value: ShelfSort.recent, child: Text('最近阅读')),
+                PopupMenuItem<ShelfSort>(value: ShelfSort.title, child: Text('按标题')),
+              ],
+            ),
             IconButton(
               tooltip: '搜索',
               icon: const Icon(Icons.search),
@@ -310,6 +331,8 @@ class _FavoritesTab extends ConsumerWidget {
       if (group != null && e.groupId != group) return false;
       return true;
     }).toList();
+    final ShelfSort sort = ref.watch(shelfSortProvider);
+    final List<LibraryEntry> visible = sortShelfEntries(filtered, sort);
     return Column(
       children: <Widget>[
         if (groups.isNotEmpty)
@@ -346,7 +369,7 @@ class _FavoritesTab extends ConsumerWidget {
             asyncEntries: asyncEntries,
             layout: layout,
             onRetry: onRetry,
-            entriesOverride: asyncEntries.hasValue ? filtered : null,
+            entriesOverride: asyncEntries.hasValue ? visible : null,
             onLongPressEntry: (LibraryEntry entry) =>
                 _pickGroup(context, ref, entry, groups),
           ),

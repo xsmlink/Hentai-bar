@@ -40,6 +40,7 @@ class AppSettings {
     this.appearance = AppearanceMode.light,
     this.incognito = false,
     this.autoCheckUpdates = true,
+    this.catalogIndexUrl = '',
     this.accent = AccentId.indigo,
     this.fontSize = FontSizePreset.standard,
     this.density = DensityLevel.standard,
@@ -58,6 +59,9 @@ class AppSettings {
 
   /// 收藏/订阅是否自动检查更新。
   final bool autoCheckUpdates;
+
+  /// 源目录索引地址（空 = 没有源；App 不再自带源）。
+  final String catalogIndexUrl;
   final AccentId accent;
   final FontSizePreset fontSize;
   final DensityLevel density;
@@ -82,6 +86,7 @@ class AppSettings {
     AppearanceMode? appearance,
     bool? incognito,
     bool? autoCheckUpdates,
+    String? catalogIndexUrl,
     AccentId? accent,
     FontSizePreset? fontSize,
     DensityLevel? density,
@@ -96,6 +101,7 @@ class AppSettings {
       appearance: appearance ?? this.appearance,
       incognito: incognito ?? this.incognito,
       autoCheckUpdates: autoCheckUpdates ?? this.autoCheckUpdates,
+      catalogIndexUrl: catalogIndexUrl ?? this.catalogIndexUrl,
       accent: accent ?? this.accent,
       fontSize: fontSize ?? this.fontSize,
       density: density ?? this.density,
@@ -113,6 +119,7 @@ class AppSettings {
         'appearance': appearance.name,
         'incognito': incognito,
         'autoCheckUpdates': autoCheckUpdates,
+        'catalogIndexUrl': catalogIndexUrl,
         'accent': accent.name,
         'fontSize': fontSize.name,
         'density': density.name,
@@ -141,6 +148,8 @@ class AppSettings {
       incognito: json['incognito'] as bool? ?? fallback.incognito,
       autoCheckUpdates:
           json['autoCheckUpdates'] as bool? ?? fallback.autoCheckUpdates,
+      catalogIndexUrl:
+          (json['catalogIndexUrl'] as String?)?.trim() ?? fallback.catalogIndexUrl,
       readerLineHeight: _clampLineHeight(json['readerLineHeight']),
       concurrency: _clampInt(
           json['concurrency'], kConcurrencyChoices.first,
