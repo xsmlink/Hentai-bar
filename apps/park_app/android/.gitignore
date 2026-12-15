@@ -12,3 +12,8 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# 本项目用固定发布签名：keystore 与 key.properties 随仓库保存（个人项目自签名），
+# 这样每台机器/CI 出的包签名一致，覆盖安装不会失败。
+!key.properties
+!park-release.jks

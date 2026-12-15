@@ -40,7 +40,15 @@ jobs:
           if [ -n "${{ secrets.PARK_CATALOG_INDEX }}" ]; then
             ARGS+=(--dart-define="PARK_CATALOG_INDEX=${{ secrets.PARK_CATALOG_INDEX }}")
           fi
-          flutter build apk --release --target-platform android-arm64 "${ARGS[@]}"
+          # 版本号：versionName 取 tag（去掉前缀 v），versionCode 取 run_number（单调递增）。
+          # 这样文件管理器里显示的版本有意义，覆盖安装也不会因 versionCode 回退被拒。
+          TAG="${GITHUB_REF_NAME:-dev}"
+          BUILD_NAME="${TAG#v}"
+          BUILD_NAME="${BUILD_NAME%-p3}"
+          flutter build apk --release --target-platform android-arm64 \
+            --build-name="$BUILD_NAME" \
+            --build-number="${{ github.run_number }}" \
+            "${ARGS[@]}"
       - uses: actions/upload-artifact@v4
         with:
           name: park-app-release

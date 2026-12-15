@@ -1,7 +1,7 @@
 name: park_app
 description: "Park 阅读器 Flutter 壳（P3：视觉 Token / 路由骨架 / 书架 / 历史 / 下载 / 设置）。"
 publish_to: 'none'
-version: 1.0.0+1
+version: 0.6.9+9
 
 environment:
   sdk: ^3.14.3

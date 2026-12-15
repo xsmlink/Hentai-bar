@@ -43,7 +43,10 @@ else
   DEFINE_ARGS=()
 fi
 (cd "$APP" && env ORG_GRADLE_PROJECT_android.aapt2FromMavenOverride=/opt/android-aapt2/aapt2 \
-  flutter build apk --debug --target-platform android-arm64 "${DEFINE_ARGS[@]}")
+  flutter build apk --debug --target-platform android-arm64 \
+    --build-name="${BUILD_NAME:-0.6.9}" \
+    --build-number="${BUILD_NUMBER:-9}" \
+    "${DEFINE_ARGS[@]}")
 
 APK="$APP/build/app/outputs/flutter-apk/app-debug.apk"
 TMP="$(mktemp -d)"
