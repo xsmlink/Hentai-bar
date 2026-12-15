@@ -116,7 +116,9 @@ class _WorkDetailPageState extends State<WorkDetailPage> {
             onPressed: () {
               final WorkDetail? d = _detail;
               if (d == null || d.chapters.isEmpty) return;
-              widget.onDownloadChapter?.call(d, d.chapters.first);
+              // 下载「当前在读那一章」，没有进度时才退回第一章
+              final int index = d.chapterIndexFor(widget.lastChapterId);
+              widget.onDownloadChapter?.call(d, d.chapters[index]);
             },
           ),
           IconButton(
