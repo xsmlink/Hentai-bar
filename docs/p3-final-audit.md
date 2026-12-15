@@ -26,18 +26,20 @@
 | 美术/令牌 | Token 体系、深色默认、6 套强调色 | `architecture_test` |
 | 门禁 | 三条 CI 规则 + 全量测试 + 自动发布 Release | 每次 tag 构建 |
 
-**测试总量**：App 178 · park_data 40 · 协议 60 · 运行时 97 · 媒体 45 · srcli 39 = **459 条**。
+**测试总量**：App 191 · park_data 40 · 协议 60 · 运行时 97 · 媒体 45 · srcli 39 = **472 条**
+（另有 Venera 探针 8 条断言，`tools/run_all_tests.sh` 一次跑完，2026-12-15 全绿）。
 
 ## 2. 未完成（明确缺口）
 
 | 缺口 | 影响 | 下一步 |
 |---|---|---|
 | 备份**从外部文件导入** | 导出/恢复已接到真实 drift 实现，并显示备份位置、恢复二次确认；但还不能从任意路径导入一个备份文件（缺文件选择器） | 接 file_picker 或 SAF |
-| 真实下载传输**接线** | `HttpRangeTransport`（Range 断点续传）已实现并测试，但队列仍挂假传输；接线需把内容会话的页 URL 解析器注入 | 在 main 里用 `RoutingContentSession` 建 transport 传给 `ParkDataRepositories` |
+| ~~真实下载传输**接线**~~ 已接线 | `HttpRangeTransport`（Range 断点续传）已实现并测试，但队列仍挂假传输；接线需把内容会话的页 URL 解析器注入 | 在 main 里用 `RoutingContentSession` 建 transport 传给 `ParkDataRepositories` |
 | 订阅自动检查 | 只有手动「检查更新」，没有后台定时与通知 | WorkManager/通知，或简化为启动时检查 |
 | 音声 / 游戏 | 未做（协议扩展点已留） | 按 E2 扩展新 mediaKind |
 | 多端同步 | 未做（备份 JSON 已冻结，可作同步载体） | WebDAV 推拉同一份 JSON |
-| 真机回归 | 无设备，全部验证为测试环境 | 装机走：装源 → 搜索 → 读图 → 播放四步 |
+| 真机回归 | 无设备，全部验证为测试环境 | 装机走：装源 → 自检（复制诊断）→ 搜索 → 读图 → 播放 |
+| 发布签名 | **已固定**：项目自带 keystore，v0.6.10/11/12/13 四连版本证书指纹一致 | 继续保持 |
 | 网络白名单 | Venera 源不声明 hosts，当前 http/https 全放行 | 源加 hosts 声明后收紧 |
 
 ## 3. 已知风险
