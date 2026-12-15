@@ -8,7 +8,11 @@ import 'fake_discovery_repository.dart' show DiscoverySeed;
 /// 内存实现：演示/测试用。种子刻意和 `DemoContentSession` 的视频作品对齐，
 /// 这样「发现 → 视频详情 → 续播标签」在演示数据里就成立。
 class FakeWatchListRepository implements WatchListRepository {
-  FakeWatchListRepository({this.latency = const Duration(milliseconds: 80), this.failure});
+  FakeWatchListRepository({
+    this.latency = const Duration(milliseconds: 80),
+    this.failure,
+    bool seed = true,
+  }) : _seeded = !seed;
 
   final Duration latency;
   final Object? failure;
@@ -26,7 +30,7 @@ class FakeWatchListRepository implements WatchListRepository {
   final Map<String, WatchEntry> _later = <String, WatchEntry>{};
   final Map<String, WatchEntry> _history = <String, WatchEntry>{};
 
-  bool _seeded = false;
+  bool _seeded;
 
   static String _key(String sourceId, String workId) => '$sourceId/$workId';
 

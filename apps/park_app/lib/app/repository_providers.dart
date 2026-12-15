@@ -12,14 +12,13 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/catalog/http_catalog_repository.dart';
-import '../data/fake/fake_discovery_repository.dart';
 import '../data/fake/fake_watch_list_repository.dart';
 import '../data/fake/fake_repositories.dart';
 import '../data/fake/fake_subscriptions_repository.dart';
 import '../domain/repositories/catalog_repository.dart';
-import '../domain/repositories/discovery_repository.dart';
 import '../domain/repositories/watch_list_repository.dart';
 import '../domain/repositories/downloads_repository.dart';
+import '../domain/models/library_entry.dart';
 import '../domain/repositories/library_repository.dart';
 import '../domain/repositories/progress_repository.dart';
 import '../domain/repositories/settings_repository.dart';
@@ -30,7 +29,7 @@ import 'package:park_protocol/park_protocol.dart' show MediaKind;
 
 
 final Provider<LibraryRepository> libraryRepositoryProvider =
-    Provider<LibraryRepository>((Ref ref) => FakeLibraryRepository());
+    Provider<LibraryRepository>((Ref ref) => FakeLibraryRepository(entries: const <LibraryEntry>[]));
 final Provider<ProgressRepository> progressRepositoryProvider =
     Provider<ProgressRepository>((Ref ref) => FakeProgressRepository());
 final Provider<DownloadsRepository> downloadsRepositoryProvider =
@@ -56,14 +55,11 @@ class _FakeSources implements SourcesRepository {
   Future<void> setEnabled(String sourceId, {required bool enabled}) async {}
 }
 
-final Provider<DiscoveryRepository> discoveryRepositoryProvider =
-    Provider<DiscoveryRepository>((Ref ref) => FakeDiscoveryRepository());
-
 
 
 /// 观看列表（视频一等媒体：稍后观看 / 历史 / 续播）。
 final Provider<WatchListRepository> watchListRepositoryProvider =
-    Provider<WatchListRepository>((Ref ref) => FakeWatchListRepository());
+    Provider<WatchListRepository>((Ref ref) => FakeWatchListRepository(seed: false));
 
 /// 源目录：用户的 Venera 索引（49 个漫画源）；网络不可达时用打包快照。
 /// 脚本目录在应用私有目录下（main.dart 已创建 support 目录）。

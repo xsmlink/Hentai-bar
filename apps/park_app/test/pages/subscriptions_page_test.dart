@@ -44,6 +44,9 @@ class _Session implements ContentSession {
       throw UnimplementedError();
 
   @override
+  Future<List<Work>> feed(String sourceId, {String? cursor}) async => const <Work>[];
+
+  @override
   Future<List<Work>> search(String sourceId, String query, {int page = 1}) async =>
       const <Work>[];
 }

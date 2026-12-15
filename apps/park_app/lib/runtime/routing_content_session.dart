@@ -15,11 +15,8 @@ class RoutingContentSession implements ContentSession {
     required ContentSession demoSession,
     required this.catalog,
     required this.engineFactory,
-    Set<String> demoSourceIds = const <String>{
-      'src-demo-comic',
-      'src-demo-novel',
-      'src-demo-video',
-    },
+    // 默认没有任何演示源：App 只认真实的已安装源。
+    Set<String> demoSourceIds = const <String>{},
   })  : _demo = demoSession,
         _demoIds = demoSourceIds;
 
@@ -68,6 +65,13 @@ class RoutingContentSession implements ContentSession {
   Future<ChapterContent> loadChapter(String sourceId, String chapterId) {
     if (isDemo(sourceId)) return _demo.loadChapter(sourceId, chapterId);
     return _sessionFor(sourceId).then((RuntimeContentSession s) => s.loadChapter(sourceId, chapterId));
+  }
+
+  @override
+  Future<List<Work>> feed(String sourceId, {String? cursor}) {
+    if (isDemo(sourceId)) return _demo.feed(sourceId, cursor: cursor);
+    return _sessionFor(sourceId)
+        .then((RuntimeContentSession s) => s.feed(sourceId, cursor: cursor));
   }
 
   @override

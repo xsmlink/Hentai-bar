@@ -88,6 +88,15 @@ class RuntimeContentSession implements ContentSession {
   }
 
   @override
+  Future<List<Work>> feed(String sourceId, {String? cursor}) async {
+    final Validated validated = await _invoke(
+      kMethodFeed,
+      <String, Object?>{'cursor': ?cursor},
+    );
+    return validated.feed!.items;
+  }
+
+  @override
   Future<List<Work>> search(String sourceId, String query, {int page = 1}) async {
     final Validated validated = await _invoke(
       kMethodSearch,

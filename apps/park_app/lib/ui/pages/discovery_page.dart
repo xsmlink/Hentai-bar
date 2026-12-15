@@ -99,9 +99,11 @@ class DiscoveryPageState extends State<DiscoveryPage> {
           }
           final DiscoveryFeed? feed = snapshot.data;
           if (feed == null || feed.isEmpty) {
+            // App 不再带演示作品：没装源时直接告诉用户去哪儿装
             return EmptyState(
+              key: const ValueKey<String>('discovery-empty'),
               icon: Icons.explore_outlined,
-              message: DiscoveryCopy.empty,
+              message: '还没有内容。去「我的 → 站点」填源索引地址，再安装几个源。',
               actionLabel: DiscoveryCopy.emptyAction,
               onAction: _reload,
             );

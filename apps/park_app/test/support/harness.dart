@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:park_app/app/park_app.dart';
 import 'package:park_app/app/providers.dart';
 import 'package:park_app/app/theme.dart';
+import 'package:park_app/data/fake/demo_content_session.dart';
+import 'package:park_app/data/fake/fake_discovery_repository.dart';
 import 'package:park_app/data/fake/fake_repositories.dart';
 import 'package:park_app/domain/models/app_settings.dart';
 import 'package:park_app/domain/models/catalog_source.dart';
@@ -36,6 +38,9 @@ List<Override> fastOverrides({
 }) {
   return <Override>[
     catalogRepositoryProvider.overrideWithValue(EmptyCatalogRepository()),
+    // 测试里用固定的演示 feed 与会话；生产默认是「只认真实已安装源」
+    discoveryRepositoryProvider.overrideWithValue(FakeDiscoveryRepository(latency: Duration.zero)),
+    contentSessionProvider.overrideWithValue(DemoContentSession()),
     libraryRepositoryProvider.overrideWithValue(
       library ?? FakeLibraryRepository(latency: Duration.zero),
     ),

@@ -29,6 +29,9 @@ class _Session implements ContentSession {
   final List<String> calls = <String>[];
 
   @override
+  Future<List<Work>> feed(String sourceId, {String? cursor}) async => const <Work>[];
+
+  @override
   Future<List<Work>> search(String sourceId, String query, {int page = 1}) async {
     calls.add('$sourceId:$query:$page');
     if (failing.contains(sourceId)) throw StateError('boom');

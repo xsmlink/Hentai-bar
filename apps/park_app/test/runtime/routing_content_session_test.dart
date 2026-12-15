@@ -45,6 +45,8 @@ void main() {
     final FakeSourceEngine engine = FakeSourceEngine();
     final RoutingContentSession session = RoutingContentSession(
       demoSession: DemoContentSession(),
+      // 默认不再带演示源：这里显式声明「演示源」才能走内置库
+      demoSourceIds: const <String>{'src-demo-comic'},
       catalog: _Catalog(),
       engineFactory: () => engine,
     );

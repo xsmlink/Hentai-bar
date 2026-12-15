@@ -108,6 +108,15 @@ class DemoContentSession implements ContentSession {
   }
 
   @override
+  Future<List<Work>> feed(String sourceId, {String? cursor}) async {
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    return <Work>[
+      for (final Work w in _registry.values)
+        if (sourceOf(w) == sourceId) w,
+    ];
+  }
+
+  @override
   Future<List<Work>> search(String sourceId, String query, {int page = 1}) async {
     await Future<void>.delayed(const Duration(milliseconds: 120));
     final String q = query.trim().toLowerCase();

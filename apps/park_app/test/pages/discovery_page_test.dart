@@ -153,7 +153,7 @@ void main() {
     await pumpDiscoveryPage(tester, DiscoveryPage(repository: repo));
     await tester.pumpAndSettle();
 
-    expect(find.text(DiscoveryCopy.empty), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('discovery-empty')), findsOneWidget);
     expect(find.text(DiscoveryCopy.emptyAction), findsOneWidget);
 
     await tester.tap(find.text(DiscoveryCopy.emptyAction));
