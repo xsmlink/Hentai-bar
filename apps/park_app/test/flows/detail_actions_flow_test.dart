@@ -69,7 +69,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('收藏')));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(Tab, '订阅'));
+    await tester.tap(find.widgetWithText(Tab, '更新'));
     await tester.pumpAndSettle();
     expect(find.text('纸片小镇'), findsWidgets);
   });

@@ -19,7 +19,7 @@ void main() {
     expect(find.text('深空拾荒者'), findsOneWidget);
     expect(find.text('雾港夜行'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(Tab, '最近阅读'));
+    await tester.tap(find.widgetWithText(Tab, '最近'));
     await tester.pumpAndSettle();
 
     expect(find.text('山与海之间'), findsOneWidget);

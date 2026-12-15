@@ -6,12 +6,28 @@ import 'package:park_app/app/providers.dart';
 import 'package:park_app/app/theme.dart';
 import 'package:park_app/data/fake/fake_repositories.dart';
 import 'package:park_app/domain/models/app_settings.dart';
+import 'package:park_app/domain/models/catalog_source.dart';
+import 'package:park_app/domain/repositories/catalog_repository.dart';
 import 'package:park_app/domain/repositories/downloads_repository.dart';
 import 'package:park_app/domain/repositories/library_repository.dart';
 import 'package:park_app/domain/repositories/progress_repository.dart';
 import 'package:park_app/domain/repositories/settings_repository.dart';
 
 /// 测试用的「零延迟」仓库注入，避免每个用例都等 40 ms 的假 IO。
+/// 内存源目录：测试里不让「我的/收藏」的源筛选去碰真实目录（会读资产/网络）。
+class EmptyCatalogRepository implements CatalogRepository {
+  @override
+  Future<List<CatalogSource>> all() async => const <CatalogSource>[];
+  @override
+  Future<void> install(String key) async {}
+  @override
+  Future<void> uninstall(String key) async {}
+  @override
+  Future<String?> scriptOf(String key) async => null;
+  @override
+  Future<void> setEnabled(String key, {required bool enabled}) async {}
+}
+
 List<Override> fastOverrides({
   LibraryRepository? library,
   ProgressRepository? progress,
@@ -19,6 +35,7 @@ List<Override> fastOverrides({
   SettingsRepository? settings,
 }) {
   return <Override>[
+    catalogRepositoryProvider.overrideWithValue(EmptyCatalogRepository()),
     libraryRepositoryProvider.overrideWithValue(
       library ?? FakeLibraryRepository(latency: Duration.zero),
     ),

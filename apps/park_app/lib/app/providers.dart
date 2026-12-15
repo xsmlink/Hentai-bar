@@ -16,6 +16,7 @@ import '../runtime/source_diagnostics.dart';
 import '../runtime/webview_source_engine.dart';
 export 'repository_providers.dart';
 import '../data/catalog/catalog_search_repository.dart';
+import '../domain/models/catalog_source.dart';
 import '../domain/repositories/search_repository.dart';
 import '../domain/repositories/subscriptions_repository.dart';
 import 'repository_providers.dart';
@@ -124,6 +125,25 @@ final FutureProvider<List<String>> groupsProvider =
 /// 当前选中的分组过滤（null = 全部）。
 final StateProvider<String?> shelfGroupFilterProvider =
     StateProvider<String?>((Ref ref) => null);
+
+/// 收藏页的「全部域」筛选（null = 全部媒体类型）。
+final StateProvider<MediaKind?> shelfMediaKindProvider =
+    StateProvider<MediaKind?>((Ref ref) => null);
+
+/// 收藏页的「全部站点」筛选（null = 全部源）。
+final StateProvider<String?> shelfSourceFilterProvider =
+    StateProvider<String?>((Ref ref) => null);
+
+/// 已安装的源（收藏页「全部站点」选择用；取不到时给空列表，不抛）。
+final FutureProvider<List<CatalogSource>> installedSourcesProvider =
+    FutureProvider<List<CatalogSource>>((Ref ref) async {
+  try {
+    final List<CatalogSource> all = await ref.watch(catalogRepositoryProvider).all();
+    return all.where((CatalogSource s) => s.installed).toList(growable: false);
+  } catch (_) {
+    return const <CatalogSource>[];
+  }
+});
 
 /// 把一条收藏移入分组（null = 默认分组）。
 Future<void> moveToGroup(WidgetRef ref, LibraryEntry entry, String? groupId) async {

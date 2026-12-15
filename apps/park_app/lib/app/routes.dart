@@ -11,6 +11,7 @@ import '../domain/repositories/library_repository.dart';
 import '../domain/repositories/watch_list_repository.dart';
 import '../ui/pages/reader_router.dart';
 import 'providers.dart';
+import '../ui/pages/profile_detail_page.dart';
 import '../ui/pages/search_page.dart';
 import '../ui/pages/settings_page.dart';
 import '../ui/pages/image_gallery_page.dart';
@@ -60,6 +61,10 @@ abstract final class ParkRoutes {
     return (sourceId: parts[1], workId: parts[2], chapterId: parts[3]);
   }
 
+  /// `/profile/<slug>`：我的页里的二级页（短视频/收藏与下载/隐私…）。
+  static const String profile = '/profile';
+  static String profileDetail(String slug) => '$profile/$slug';
+
   /// `/settings/appearance` 这类深链；[section] 取 `SettingsSection.slug`。
   static String settingsSection(SettingsSection section) =>
       '$settings/${section.slug}';
@@ -73,6 +78,14 @@ abstract final class ParkRouter {
     final String name = routeSettings.name ?? ParkRoutes.shelf;
     final Uri uri = Uri.parse(name);
     final String path = uri.path;
+
+    if (path.startsWith(ParkRoutes.profile)) {
+      final String slug = path.substring(ParkRoutes.profile.length).replaceFirst('/', '');
+      return _parkPage(
+        ProfileDetailPage(slug: slug.isEmpty ? 'privacy' : slug),
+        routeSettings,
+      );
+    }
 
     // 搜索是整页（HentaiPark 里从发现页搜索框进入），不占底部 Tab。
     if (path == ParkRoutes.search) {
@@ -226,6 +239,8 @@ abstract final class ParkRouter {
                 onBack: () => Navigator.of(context).pop(),
                 // 视频按秒落库（SPEC 8.3）：退出后续播从这里来。
                 onProgress: (Chapter c, int position) {
+                  // 无痕模式：不落任何阅读进度/历史
+                  if (ref.read(settingsProvider).valueOrNull?.incognito ?? false) return;
                   if (snapshot.data!.work.mediaKind == MediaKind.video) {
                     watchList.recordProgress(
                       sourceId: read.sourceId,

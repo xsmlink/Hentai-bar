@@ -7,6 +7,7 @@ import '../../domain/models/discovery_feed.dart';
 import '../../app/routes.dart';
 import '../pages/discovery_page.dart';
 import '../pages/downloads_page.dart';
+import '../pages/profile_page.dart';
 import '../pages/settings_page.dart';
 import '../pages/shelf_page.dart';
 
@@ -50,7 +51,9 @@ class _ParkShellState extends State<ParkShell> {
               ),
               const ShelfPage(),
               const DownloadsPage(),
-              SettingsPage(initialSection: widget.initialSettingsSection),
+              widget.initialSettingsSection == null
+                  ? const ProfilePage()
+                  : SettingsPage(initialSection: widget.initialSettingsSection),
             ],
           ),
           bottomNavigationBar: NavigationBar(

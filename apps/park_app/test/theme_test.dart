@@ -30,6 +30,10 @@ void main() {
     await tester.tap(find.byIcon(Icons.person_outline));
     await tester.pumpAndSettle();
 
+    // 我的页是入口列表：先点「外观」进外观页，强调色在那里
+    await tester.tap(find.text('外观'));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byTooltip('绛紫'));
     await tester.pumpAndSettle();
 
@@ -52,6 +56,8 @@ void main() {
     final double before = Theme.of(context).textTheme.bodyMedium!.fontSize!;
 
     await tester.tap(find.byIcon(Icons.person_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('外观'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('大'));
     await tester.pumpAndSettle();

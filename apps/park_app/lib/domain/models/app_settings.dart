@@ -38,6 +38,8 @@ const List<int> kCacheLimitChoicesMb = <int>[128, 256, 512, 1024, 2048];
 class AppSettings {
   const AppSettings({
     this.appearance = AppearanceMode.light,
+    this.incognito = false,
+    this.autoCheckUpdates = true,
     this.accent = AccentId.indigo,
     this.fontSize = FontSizePreset.standard,
     this.density = DensityLevel.standard,
@@ -50,6 +52,12 @@ class AppSettings {
   });
 
   final AppearanceMode appearance;
+
+  /// 无痕模式：不记录历史与阅读进度。
+  final bool incognito;
+
+  /// 收藏/订阅是否自动检查更新。
+  final bool autoCheckUpdates;
   final AccentId accent;
   final FontSizePreset fontSize;
   final DensityLevel density;
@@ -72,6 +80,8 @@ class AppSettings {
 
   AppSettings copyWith({
     AppearanceMode? appearance,
+    bool? incognito,
+    bool? autoCheckUpdates,
     AccentId? accent,
     FontSizePreset? fontSize,
     DensityLevel? density,
@@ -84,6 +94,8 @@ class AppSettings {
   }) {
     return AppSettings(
       appearance: appearance ?? this.appearance,
+      incognito: incognito ?? this.incognito,
+      autoCheckUpdates: autoCheckUpdates ?? this.autoCheckUpdates,
       accent: accent ?? this.accent,
       fontSize: fontSize ?? this.fontSize,
       density: density ?? this.density,
@@ -99,6 +111,8 @@ class AppSettings {
   /// 备份 / drift 适配用的稳定形状：只放可枚举字符串，不放任何 UI 文本。
   Map<String, Object?> toJson() => <String, Object?>{
         'appearance': appearance.name,
+        'incognito': incognito,
+        'autoCheckUpdates': autoCheckUpdates,
         'accent': accent.name,
         'fontSize': fontSize.name,
         'density': density.name,
@@ -124,6 +138,9 @@ class AppSettings {
       pageTurn:
           _enumByName(PageTurnMode.values, json['pageTurn'], fallback.pageTurn),
       cropMargins: json['cropMargins'] as bool? ?? fallback.cropMargins,
+      incognito: json['incognito'] as bool? ?? fallback.incognito,
+      autoCheckUpdates:
+          json['autoCheckUpdates'] as bool? ?? fallback.autoCheckUpdates,
       readerLineHeight: _clampLineHeight(json['readerLineHeight']),
       concurrency: _clampInt(
           json['concurrency'], kConcurrencyChoices.first,

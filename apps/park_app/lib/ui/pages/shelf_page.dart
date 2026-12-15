@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:park_protocol/park_protocol.dart';
 
 import '../../app/providers.dart';
 import '../../app/routes.dart';
+import '../../domain/models/catalog_source.dart';
 import '../../domain/models/subscription.dart';
 import 'history_page.dart';
 import 'subscriptions_page.dart';
@@ -12,6 +14,7 @@ import '../../domain/models/view_options.dart';
 import '../tokens/tokens.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/error_view.dart';
+import '../widgets/park_filter_pill.dart';
 import '../widgets/reveal_in.dart';
 import '../widgets/skeleton.dart';
 import '../widgets/work_tiles.dart';
@@ -27,25 +30,32 @@ class ShelfPage extends ConsumerWidget {
       length: 4,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('书架'),
+          // HentaiPark 的收藏页：大标题就是 Tab（收藏 / 更新），右侧一排操作。
+          titleSpacing: ParkSpacing.lg,
+          title: const _ShelfTitleTabs(),
           actions: <Widget>[
+            IconButton(
+              tooltip: '搜索',
+              icon: const Icon(Icons.search),
+              onPressed: () => Navigator.of(context).pushNamed(ParkRoutes.search),
+            ),
             _LayoutToggle(
               layout: layout,
               onChanged: (ShelfLayout next) =>
                   ref.read(shelfLayoutProvider.notifier).state = next,
             ),
-            ParkSpacing.hGapXs,
+            IconButton(
+              tooltip: '源与插件',
+              icon: const Icon(Icons.more_vert),
+              onPressed: () => Navigator.of(context).pushNamed(ParkRoutes.sources),
+            ),
           ],
-          bottom: const TabBar(
-            tabs: <Widget>[
-              Tab(text: '收藏'),
-              Tab(text: '订阅'),
-              Tab(text: '最近阅读'),
-              Tab(text: '历史'),
-            ],
-          ),
         ),
-        body: TabBarView(
+        body: Column(
+          children: <Widget>[
+            _ShelfFilterRow(),
+            Expanded(
+              child: TabBarView(
           children: <Widget>[
             _FavoritesTab(
               asyncEntries: ref.watch(favoritesProvider),
@@ -69,10 +79,176 @@ class ShelfPage extends ConsumerWidget {
               onRetry: () => ref.invalidate(recentProvider),
             ),
             const HistoryPage(embedded: true),
+              ],
+              ),
+            ),
           ],
         ),
       ),
     );
+  }
+}
+
+/// 收藏页顶部的大标题 Tab（收藏 / 更新 / 最近 / 历史），选中项加粗。
+class _ShelfTitleTabs extends StatelessWidget {
+  const _ShelfTitleTabs();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return TabBar(
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+      dividerColor: Colors.transparent,
+      indicatorColor: Colors.transparent,
+      overlayColor: WidgetStateProperty.all(Colors.transparent),
+      padding: EdgeInsets.zero,
+      labelPadding: EdgeInsets.only(right: ParkSpacing.lg),
+      labelStyle: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+      unselectedLabelStyle:
+          theme.textTheme.headlineSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+      tabs: const <Widget>[
+        Tab(text: '收藏'),
+        Tab(text: '更新'),
+        Tab(text: '最近'),
+        Tab(text: '历史'),
+      ],
+    );
+  }
+}
+
+/// 收藏页的三枚筛选胶囊：全部域 / 全部站点 / 全部分类（点开是选择面板）。
+class _ShelfFilterRow extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final MediaKind? kind = ref.watch(shelfMediaKindProvider);
+    final String? sourceId = ref.watch(shelfSourceFilterProvider);
+    final String? group = ref.watch(shelfGroupFilterProvider);
+    final List<CatalogSource> sources =
+        ref.watch(installedSourcesProvider).valueOrNull ?? const <CatalogSource>[];
+    final List<String> groups = ref.watch(groupsProvider).valueOrNull ?? const <String>[];
+
+    String sourceName = '全部站点';
+    for (final CatalogSource s in sources) {
+      if (s.key == sourceId) sourceName = s.name;
+    }
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.fromLTRB(
+          ParkSpacing.lg, ParkSpacing.xs, ParkSpacing.lg, ParkSpacing.sm),
+      child: Row(
+        children: <Widget>[
+          ParkFilterPill(
+            key: const ValueKey<String>('shelf-filter-domain'),
+            label: '全部域',
+            value: kind == null ? '' : _kindLabel(kind),
+            onTap: () => _pickDomain(context, ref),
+          ),
+          ParkSpacing.hGapSm,
+          ParkFilterPill(
+            key: const ValueKey<String>('shelf-filter-source'),
+            label: '全部站点',
+            value: sourceId == null ? '' : sourceName,
+            onTap: () => _pickSource(context, ref, sources),
+          ),
+          ParkSpacing.hGapSm,
+          ParkFilterPill(
+            key: const ValueKey<String>('shelf-filter-group'),
+            label: '全部分类',
+            value: group ?? '',
+            onTap: () => _pickGroup(context, ref, groups),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _kindLabel(MediaKind kind) => switch (kind) {
+        MediaKind.comic => '漫画',
+        MediaKind.novel => '小说',
+        MediaKind.video => '视频',
+      };
+
+  Future<void> _pickDomain(BuildContext context, WidgetRef ref) async {
+    final MediaKind? picked = await showModalBottomSheet<MediaKind?>(
+      context: context,
+      builder: (BuildContext context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            ListTile(
+              key: const ValueKey<String>('pick-domain-all'),
+              title: const Text('全部域'),
+              onTap: () => Navigator.of(context).pop(),
+            ),
+            for (final MediaKind kind in MediaKind.values)
+              ListTile(
+                key: ValueKey<String>('pick-domain-${kind.wire}'),
+                title: Text(_kindLabel(kind)),
+                onTap: () => Navigator.of(context).pop(kind),
+              ),
+          ],
+        ),
+      ),
+    );
+    ref.read(shelfMediaKindProvider.notifier).state = picked;
+  }
+
+  Future<void> _pickSource(
+    BuildContext context,
+    WidgetRef ref,
+    List<CatalogSource> sources,
+  ) async {
+    final String? picked = await showModalBottomSheet<String>(
+      context: context,
+      builder: (BuildContext context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            ListTile(
+              key: const ValueKey<String>('pick-source-all'),
+              title: const Text('全部站点'),
+              onTap: () => Navigator.of(context).pop(''),
+            ),
+            for (final CatalogSource s in sources)
+              ListTile(
+                key: ValueKey<String>('pick-source-${s.key}'),
+                title: Text(s.name),
+                onTap: () => Navigator.of(context).pop(s.key),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null) return;
+    ref.read(shelfSourceFilterProvider.notifier).state = picked.isEmpty ? null : picked;
+  }
+
+  Future<void> _pickGroup(BuildContext context, WidgetRef ref, List<String> groups) async {
+    final String? picked = await showModalBottomSheet<String>(
+      context: context,
+      builder: (BuildContext context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            ListTile(
+              key: const ValueKey<String>('pick-group-all'),
+              title: const Text('全部分类'),
+              onTap: () => Navigator.of(context).pop(''),
+            ),
+            for (final String g in groups)
+              ListTile(
+                key: ValueKey<String>('pick-group-$g'),
+                title: Text(g),
+                onTap: () => Navigator.of(context).pop(g),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null) return;
+    ref.read(shelfGroupFilterProvider.notifier).state = picked.isEmpty ? null : picked;
   }
 }
 
@@ -126,8 +302,14 @@ class _FavoritesTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final List<LibraryEntry> all = asyncEntries.valueOrNull ?? const <LibraryEntry>[];
-    final List<LibraryEntry> filtered =
-        group == null ? all : all.where((LibraryEntry e) => e.groupId == group).toList();
+    final MediaKind? kind = ref.watch(shelfMediaKindProvider);
+    final String? sourceId = ref.watch(shelfSourceFilterProvider);
+    final List<LibraryEntry> filtered = all.where((LibraryEntry e) {
+      if (kind != null && e.work.mediaKind != kind) return false;
+      if (sourceId != null && e.sourceId != sourceId) return false;
+      if (group != null && e.groupId != group) return false;
+      return true;
+    }).toList();
     return Column(
       children: <Widget>[
         if (groups.isNotEmpty)
