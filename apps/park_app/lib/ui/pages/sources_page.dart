@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models/catalog_source.dart';
@@ -270,6 +271,29 @@ class _SourceTile extends StatelessWidget {
     );
   }
 
+  Future<void> _copyDiagnostics(BuildContext context) async {
+    final StringBuffer buf = StringBuffer()
+      ..writeln('源：${source.name}（${source.key}）v${source.version}')
+      ..writeln('索引：${source.scriptUrl}')
+      ..writeln('探测：${probeResult?.summary ?? '未自检'}');
+    final SourceDiagnosticsEntry? e = diagnostics?.entry(source.key);
+    if (e != null) {
+      if (e.hosts.isNotEmpty) buf.writeln('访问域：${e.hosts.join(', ')}');
+      if (e.lastError != null) buf.writeln('最近错误：${e.lastErrorCode} · ${e.lastError}');
+      if (e.logs.isNotEmpty) {
+        buf.writeln('日志（最近 10 条）：');
+        for (final String line in e.logs.reversed.take(10)) {
+          buf.writeln('  $line');
+        }
+      }
+    }
+    await Clipboard.setData(ClipboardData(text: buf.toString()));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('诊断已复制，直接粘给我就行')));
+  }
+
   Widget _installedCard(BuildContext context, SourceDiagnostics? diag) {
     final SourceDiagnosticsEntry? entry = diag?.entry(source.key);
     final String status = diag?.statusOf(source.key) ?? 'idle';
@@ -309,6 +333,12 @@ class _SourceTile extends StatelessWidget {
                     onPressed: probing ? null : onProbe,
                     child: Text(probing ? '自检中…' : '自检'),
                   ),
+                IconButton(
+                  key: ValueKey<String>('source-copy-${source.key}'),
+                  tooltip: '复制诊断',
+                  icon: const Icon(Icons.copy_all_outlined, size: ParkIconSize.sm),
+                  onPressed: () => _copyDiagnostics(context),
+                ),
                 TextButton(onPressed: onUninstall, child: const Text('卸载')),
               ],
             ),
