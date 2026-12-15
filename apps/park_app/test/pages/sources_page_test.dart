@@ -4,7 +4,9 @@ import 'package:park_protocol/park_protocol.dart';
 
 import 'package:park_app/domain/models/catalog_source.dart';
 import 'package:park_app/domain/repositories/catalog_repository.dart';
+import 'package:park_app/domain/models/content_session.dart';
 import 'package:park_app/runtime/source_diagnostics.dart';
+import 'package:park_app/runtime/source_probe.dart';
 import 'package:park_app/ui/pages/sources_page.dart';
 
 import '../support/harness.dart';
@@ -96,4 +98,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.calls, contains('uninstall:a'));
   });
+
+  testWidgets('自检：点一下给出通过结论', (WidgetTester tester) async {
+    useTallSurface(tester);
+    await pumpParkPage(
+      tester,
+      SourcesPage(
+        repository: _Catalog(<CatalogSource>[_src('a', installed: true)]),
+        probe: SourceProbe(_OkSession()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey<String>('source-probe-a')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('自检通过'), findsOneWidget);
+  });
+}
+
+class _OkSession implements ContentSession {
+  @override
+  Future<List<Work>> feed(String sourceId, {String? cursor}) async => <Work>[
+        const Work(id: 'w1', title: '作品', tags: <String>[], mediaKind: MediaKind.comic),
+      ];
+
+  @override
+  Future<WorkDetail> loadDetail(String sourceId, String workId) async => WorkDetail(
+        sourceId: sourceId,
+        work: const Work(id: 'w1', title: '作品', tags: <String>[], mediaKind: MediaKind.comic),
+        chapters: <Chapter>[const Chapter(id: 'c1', title: '第 1 话', index: 1)],
+      );
+
+  @override
+  Future<ChapterContent> loadChapter(String sourceId, String chapterId) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<Work>> search(String sourceId, String query, {int page = 1}) async =>
+      const <Work>[];
 }

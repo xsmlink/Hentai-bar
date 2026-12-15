@@ -16,6 +16,7 @@ import '../ui/pages/profile_detail_page.dart';
 import '../ui/pages/search_page.dart';
 import '../ui/pages/settings_page.dart';
 import '../ui/pages/image_gallery_page.dart';
+import '../runtime/source_probe.dart';
 import '../ui/pages/sources_page.dart';
 import '../ui/pages/video_detail_page.dart';
 import '../ui/pages/work_detail_page.dart';
@@ -109,6 +110,7 @@ abstract final class ParkRouter {
           return SourcesPage(
             repository: ref.watch(catalogRepositoryProvider),
             diagnostics: ref.watch(sourceDiagnosticsProvider),
+            probe: SourceProbe(ref.watch(contentSessionProvider)),
             indexUrl: ref.watch(catalogIndexUrlProvider),
             onSetIndex: (String url) async {
               await ref.read(settingsProvider.notifier).apply(

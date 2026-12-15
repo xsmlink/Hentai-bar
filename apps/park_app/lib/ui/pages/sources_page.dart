@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/models/catalog_source.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import '../../runtime/source_diagnostics.dart';
+import '../../runtime/source_probe.dart';
 import '../tokens/tokens.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/error_view.dart';
@@ -18,6 +19,7 @@ class SourcesPage extends StatefulWidget {
     this.diagnostics,
     this.indexUrl = '',
     this.onSetIndex,
+    this.probe,
   });
 
   final CatalogRepository repository;
@@ -29,6 +31,9 @@ class SourcesPage extends StatefulWidget {
   final String indexUrl;
   final Future<void> Function(String url)? onSetIndex;
 
+  /// 源自检（feed → 第一条详情）；为空时不显示自检按钮。
+  final SourceProbe? probe;
+
   @override
   State<SourcesPage> createState() => _SourcesPageState();
 }
@@ -38,6 +43,8 @@ class _SourcesPageState extends State<SourcesPage> {
   bool _loading = true;
   bool _failed = false;
   String? _busyKey;
+  final Map<String, SourceProbeResult> _probes = <String, SourceProbeResult>{};
+  String? _probingKey;
 
   @override
   void initState() {
@@ -78,6 +85,19 @@ class _SourcesPageState extends State<SourcesPage> {
     if (!mounted) return;
     setState(() => _busyKey = null);
     await _load();
+  }
+
+  Future<void> _runProbe(CatalogSource source) async {
+    final SourceProbe? probe = widget.probe;
+    if (probe == null) return;
+    setState(() => _probingKey = source.key);
+    final SourceProbeResult result = await probe.run(source.key);
+    widget.diagnostics?.log(source.key, '自检：${result.summary}');
+    if (!mounted) return;
+    setState(() {
+      _probes[source.key] = result;
+      _probingKey = null;
+    });
   }
 
   Future<void> _uninstall(CatalogSource source) async {
@@ -184,6 +204,10 @@ class _SourcesPageState extends State<SourcesPage> {
                               source: s,
                               busy: _busyKey == s.key,
                               diagnostics: widget.diagnostics,
+                              probe: widget.probe,
+                              probeResult: _probes[s.key],
+                              probing: _probingKey == s.key,
+                              onProbe: () => _runProbe(s),
                               onInstall: () => _install(s),
                               onUninstall: () => _uninstall(s),
                             );
@@ -200,6 +224,10 @@ class _SourceTile extends StatelessWidget {
     required this.source,
     required this.busy,
     required this.diagnostics,
+    required this.probe,
+    required this.probeResult,
+    required this.probing,
+    required this.onProbe,
     required this.onInstall,
     required this.onUninstall,
   });
@@ -207,13 +235,19 @@ class _SourceTile extends StatelessWidget {
   final CatalogSource source;
   final bool busy;
   final SourceDiagnostics? diagnostics;
+  final SourceProbe? probe;
+  final SourceProbeResult? probeResult;
+  final bool probing;
+  final VoidCallback onProbe;
   final VoidCallback onInstall;
   final VoidCallback onUninstall;
 
   @override
   Widget build(BuildContext context) {
     final SourceDiagnostics? diag = diagnostics;
-    if (source.installed && diag != null) {
+    // 有诊断或有自检能力时都用卡片形态（自检按钮在卡片里）
+    if (source.installed && (diag != null || probe != null)) {
+      if (diag == null) return _installedCard(context, null);
       return ListenableBuilder(
         listenable: diag,
         builder: (BuildContext context, Widget? _) => _installedCard(context, diag),
@@ -236,9 +270,9 @@ class _SourceTile extends StatelessWidget {
     );
   }
 
-  Widget _installedCard(BuildContext context, SourceDiagnostics diag) {
-    final SourceDiagnosticsEntry entry = diag.entry(source.key);
-    final String status = diag.statusOf(source.key);
+  Widget _installedCard(BuildContext context, SourceDiagnostics? diag) {
+    final SourceDiagnosticsEntry? entry = diag?.entry(source.key);
+    final String status = diag?.statusOf(source.key) ?? 'idle';
     final ColorScheme colors = Theme.of(context).colorScheme;
     final (String label, Color color) = switch (status) {
       'ok' => ('运行正常', colors.primary),
@@ -269,10 +303,29 @@ class _SourceTile extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (probe != null)
+                  TextButton(
+                    key: ValueKey<String>('source-probe-${source.key}'),
+                    onPressed: probing ? null : onProbe,
+                    child: Text(probing ? '自检中…' : '自检'),
+                  ),
                 TextButton(onPressed: onUninstall, child: const Text('卸载')),
               ],
             ),
-            if (entry.hosts.isNotEmpty)
+            if (probeResult != null)
+              Padding(
+                padding: EdgeInsets.only(top: ParkSpacing.xs),
+                child: Text(
+                  probeResult!.summary,
+                  key: ValueKey<String>('source-probe-result-${source.key}'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: probeResult!.ok
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.error,
+                      ),
+                ),
+              ),
+            if (entry != null && entry.hosts.isNotEmpty)
               Padding(
                 padding: EdgeInsets.only(top: ParkSpacing.xs),
                 child: Text(
@@ -281,15 +334,15 @@ class _SourceTile extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
-            if (entry.lastError != null)
+            if (entry?.lastError != null)
               Padding(
                 padding: EdgeInsets.only(top: ParkSpacing.xs),
                 child: Text(
-                  '最近错误：${entry.lastErrorCode} · ${entry.lastError}',
+                  '最近错误：${entry!.lastErrorCode} · ${entry.lastError}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.error),
                 ),
               ),
-            if (entry.logs.isNotEmpty)
+            if (entry != null && entry.logs.isNotEmpty)
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
                 title: Text('日志（${entry.logs.length}）',
