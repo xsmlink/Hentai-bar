@@ -10,6 +10,7 @@ import '../domain/models/search_result.dart';
 import '../domain/models/subscription.dart';
 import '../domain/repositories/library_repository.dart';
 import '../domain/repositories/watch_list_repository.dart';
+import '../media/image/image_saver.dart';
 import '../ui/pages/reader_router.dart';
 import 'providers.dart';
 import '../ui/pages/profile_detail_page.dart';
@@ -149,6 +150,25 @@ abstract final class ParkRouter {
                 title: snapshot.data!.chapter.title,
                 pages: pages,
                 onBack: () => Navigator.of(context).pop(),
+                onSave: (int index) async {
+                  final ComicPage page = pages[index];
+                  try {
+                    final String path = await ImageSaver().save(
+                      url: page.url,
+                      headers: page.headers?.map((String k, Object? v) => MapEntry<String, String>(k, '${v ?? ''}')),
+                      fileName: '${gallery.sourceId}_${gallery.workId}_${gallery.chapterId}_${index + 1}.jpg',
+                    );
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(SnackBar(content: Text('已保存：$path')));
+                  } catch (e) {
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(const SnackBar(content: Text('保存失败，检查网络或图片地址')));
+                  }
+                },
               );
             },
           );
