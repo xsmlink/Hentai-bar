@@ -14,8 +14,8 @@ import '../../domain/models/library_entry.dart';
 import '../../domain/models/view_options.dart';
 import '../../domain/shelf_sort.dart';
 import '../tokens/tokens.dart';
-import '../widgets/empty_state.dart';
 import '../widgets/error_view.dart';
+import '../widgets/park_empty_state.dart';
 import '../widgets/park_filter_pill.dart';
 import '../widgets/reveal_in.dart';
 import '../widgets/skeleton.dart';
@@ -443,9 +443,10 @@ class _ShelfTab extends ConsumerWidget {
       data: (List<LibraryEntry> raw) {
         final List<LibraryEntry> entries = entriesOverride ?? raw;
         if (entries.isEmpty) {
-          return EmptyState(
+          return ParkEmptyState(
             icon: Icons.bookmarks_outlined,
-            message: FailureCopy.emptyShelf,
+            title: '还没有收藏',
+            hint: '在作品详情页点「收藏」，作品就会出现在这里',
             actionLabel: '去装源',
             onAction: () => Navigator.of(context).pushNamed(ParkRoutes.sources),
           );

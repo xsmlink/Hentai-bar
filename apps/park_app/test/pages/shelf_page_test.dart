@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:park_app/data/fake/fake_repositories.dart';
-import 'package:park_app/domain/models/failure_copy.dart';
 import 'package:park_app/app/routes.dart';
 import 'package:park_app/ui/pages/shelf_page.dart';
 import 'package:park_app/ui/pages/sources_page.dart';
@@ -40,7 +39,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text(FailureCopy.emptyShelf), findsOneWidget);
+    expect(find.text('还没有收藏'), findsOneWidget);
     expect(find.text('去装源'), findsOneWidget);
 
     await tester.tap(find.text('去装源'));
