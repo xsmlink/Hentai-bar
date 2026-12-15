@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../domain/models/app_settings.dart';
 import '../../domain/models/failure_copy.dart';
 import '../format/time_format.dart';
+import '../../app/build_info.dart';
 import '../../app/routes.dart';
 import '../tokens/tokens.dart';
 import '../widgets/error_view.dart';
@@ -377,7 +378,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           child: const Text('管理'),
         ),
       ),
-      SettingRow(label: '应用版本', trailing: Text('1.0.0 (P3)', style: theme.textTheme.bodyMedium)),
+      SettingRow(label: '应用版本', trailing: Text(kParkVersion, style: theme.textTheme.bodyMedium)),
       SettingRow(label: '源插件协议', trailing: Text('v1（冻结）', style: theme.textTheme.bodyMedium)),
       SettingRow(
         label: '开源许可',

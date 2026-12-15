@@ -48,6 +48,7 @@ jobs:
           flutter build apk --release --target-platform android-arm64 \
             --build-name="$BUILD_NAME" \
             --build-number="${{ github.run_number }}" \
+            --dart-define="PARK_VERSION=$BUILD_NAME" \
             "${ARGS[@]}"
       # 自检：把 versionName / versionCode / 证书指纹打到日志里。
       # 这样每次出包都能确认「签名没变、版本号递增」，不用等装的时候才发现。

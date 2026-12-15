@@ -46,6 +46,7 @@ fi
   flutter build apk --debug --target-platform android-arm64 \
     --build-name="${BUILD_NAME:-0.6.9}" \
     --build-number="${BUILD_NUMBER:-9}" \
+    --dart-define="PARK_VERSION=${BUILD_NAME:-dev}" \
     "${DEFINE_ARGS[@]}")
 
 APK="$APP/build/app/outputs/flutter-apk/app-debug.apk"
